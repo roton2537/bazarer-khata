@@ -1,10 +1,9 @@
 import { t, language } from '../lib/language.js';
-import MemberTransfers from './MemberTransfers.jsx';
 import ProductReport from './ProductReport.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
-import { Header, Balance, Avatar, Empty } from './parts.jsx';
-import { fmtMoney, parseMoney, minorToInput, monthLabel, dateLabel, dayLabel, todayDhaka, monthOf, addMonths, correctionWindowOpen, newToken } from '../lib/format.js';
+import { Header, Avatar, Empty } from './parts.jsx';
+import { fmtMoney, parseMoney, minorToInput, toBnDigits, monthLabel, dateLabel, dayLabel, todayDhaka, monthOf, addMonths, correctionWindowOpen, newToken } from '../lib/format.js';
 import { Btn, Field, Sheet, Tag, useAction, useConfirm, useToast } from '../ui.jsx';
 import { rpc } from '../lib/supabase.js';
 
@@ -15,13 +14,6 @@ export default function Report() {
   const s = useStore(); const g = s.group; const rep = s.data.report; const toast = useToast();
   const finalized = rep.status === 'finalized';
   const outstanding = (rep.settlements || []).reduce((sum, settlement) => sum + settlement.amount, 0);
-  const transfersByMember = new Map();
-  for (const transfer of rep.settlements || []) {
-    for (const id of [transfer.from, transfer.to]) {
-      if (!transfersByMember.has(id)) transfersByMember.set(id, []);
-      transfersByMember.get(id).push(transfer);
-    }
-  }
   const today = todayDhaka();
   const canPay = !finalized && s.month <= monthOf(today) && !!s.me;
   const [paySheet, setPaySheet] = useState(null);
@@ -34,7 +26,7 @@ export default function Report() {
   useEffect(() => {
     const expanded = new Set();
     const prepare = () => {
-      for (const detail of document.querySelectorAll('details.fold:not([open]), details.member-ledger:not([open])')) {
+      for (const detail of document.querySelectorAll('details.fold:not([open]), details.settlement-card:not([open])')) {
         expanded.add(detail);
         detail.open = true;
       }
@@ -83,29 +75,18 @@ export default function Report() {
         </div>
       </div>
 
-      <section className="section">
-        <h2>{t("সদস্যদের হিসাব")}</h2>
-        {rep.members.length === 0 && <Empty icon="report" title={t("এখনও কোনো হিসাব নেই")} />}
-        {rep.members.map((member) => {
-          const mine = member.id === meId;
-          const transfers = transfersByMember.get(member.id) || [];
-          return <details className={'member-ledger' + (mine ? ' mine' : '')} key={s.month + ':' + member.id}>
-            <summary><Avatar sm name={member.name} id={member.id} />
-              <b>{member.name}{mine ? t(" (আমি)") : ''}</b>
-              <Balance value={member.balance} g={g} /><i aria-hidden="true" />
-            </summary>
-            <dl className="member-figures">
-              <div><dt>{t("বাজার")}</dt><dd>{fmtMoney(member.purchased, g)}</dd></div>
-              <div><dt>{t("ভাগ")}</dt><dd>{fmtMoney(member.share, g)}</dd></div>
-              {!!member.sent && <div><dt>{t("পরিশোধ দিয়েছেন")}</dt><dd>{fmtMoney(member.sent, g)}</dd></div>}
-              {!!member.received && <div><dt>{t("পেয়েছেন")}</dt><dd>{fmtMoney(member.received, g)}</dd></div>}
-            </dl>
-            {transfers.length > 0 && <MemberTransfers transfers={transfers} memberId={member.id}
-              group={g} onPay={mine && canPay ? setPaySheet : undefined} />}
-          </details>;
-        })}
-        {canPay && <div className="btn-row noprint"><button className="btn secondary" onClick={() => setPaySheet({})}>{t("+ অন্য পরিশোধ লিখুন")}</button></div>}
-      </section>
+      <div className="section">
+        <div className="report-section-title"><h2>{t("কে কাকে কত দেবেন")}</h2>
+          {rep.settlements.length > 0 && <small>{t("পরিশোধের সংখ্যা")} · {toBnDigits(rep.settlements.length)}</small>}
+        </div>
+        {rep.settlements.length === 0 ? (
+          <div className="card"><Empty icon="report" title={rep.members.length && rep.total ? t("সবার হিসাব মিটেছে ✓") : t("এখনও কোনো দেনা-পাওনা নেই")} /></div>
+        ) : (
+          <SettlementCards settlements={rep.settlements} group={g}
+            meId={meId} canPay={canPay} onPay={setPaySheet} />
+        )}
+        {canPay ? <div style={{ marginTop: 10 }}><button className="btn secondary" onClick={() => setPaySheet({})}>{t("+ অন্য পরিশোধ লিখুন")}</button></div> : null}
+      </div>
 
       <ProductReport />
       {rep.payments.length > 0 ? (
@@ -245,4 +226,58 @@ function AdjustSheet({ onClose }) {
       </form>
     </Sheet>
   );
+}
+
+function SettlementCards({ settlements, group, meId, canPay, onPay }) {
+  const recipients = new Map();
+  for (const payment of settlements) {
+    if (!recipients.has(payment.to)) {
+      recipients.set(payment.to, { name: payment.to_name, amount: 0, payments: [] });
+    }
+    const recipient = recipients.get(payment.to);
+    recipient.amount += payment.amount;
+    recipient.payments.push(payment);
+  }
+
+  return <div className="settlement-list">
+    {Array.from(recipients, ([id, recipient]) => {
+      const mine = id === meId;
+      const cardClass = 'settlement-card' + (mine ? ' settlement-mine' : '');
+      const name = mine ? t("আপনি") : recipient.name;
+      const first = recipient.payments[0];
+      const payButton = (payment) => canPay && payment.from === meId && (
+        <button className="btn small noprint" onClick={() => onPay({ to: id, amount: payment.amount })}>
+          {t("পরিশোধ লিখুন")}
+        </button>
+      );
+      if (recipient.payments.length === 1) {
+        return <div key={id} className={cardClass + ' settlement-single'}>
+          <Avatar name={recipient.name} id={id} />
+          <div className="settlement-person"><small>{t("প্রাপক")}</small><b>{name}</b>
+            <small>{t("যিনি দেবেন")} · {first.from === meId ? t("আপনি") : first.from_name}</small>
+          </div>
+          <strong>{fmtMoney(first.amount, group)}</strong>
+          {payButton(first)}
+        </div>;
+      }
+      return <details key={id} open className={cardClass}>
+        <summary>
+          <Avatar name={recipient.name} id={id} />
+          <span className="settlement-person"><small>{t("প্রাপক")}</small><b>{name}</b></span>
+          <strong>{fmtMoney(recipient.amount, group)}</strong>
+          <i aria-hidden="true" />
+        </summary>
+        <ul>{recipient.payments.map((payment) => (
+          <li key={payment.from}>
+            <Avatar sm name={payment.from_name} id={payment.from} />
+            <span className="settlement-person"><small>{t("যিনি দেবেন")}</small>
+              {payment.from === meId ? t("আপনি") : payment.from_name}
+            </span>
+            <b>{fmtMoney(payment.amount, group)}</b>
+            {payButton(payment)}
+          </li>
+        ))}</ul>
+      </details>;
+    })}
+  </div>;
 }

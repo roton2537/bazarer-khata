@@ -2,7 +2,7 @@ import { t } from '../lib/language.js';
 import React from 'react';
 import { useStore } from '../store.jsx';
 import { Header, Avatar, Empty, Balance } from './parts.jsx';
-import { fmtMoney, dayLabel, todayDhaka, monthOf, toBnDigits, monthLabel } from '../lib/format.js';
+import { fmtMoney, dayLabel, todayDhaka, monthOf, addMonths, toBnDigits, monthLabel } from '../lib/format.js';
 import { go } from '../App.jsx';
 import { rpc } from '../lib/supabase.js';
 import { Btn, useAction } from '../ui.jsx';
@@ -22,9 +22,8 @@ export default function Home() {
   const [monthlyTrend, setMonthlyTrend] = React.useState([]);
   React.useEffect(() => {
     let active = true;
-    const months = [...new Set((s.data.months || [])
-      .map(row => typeof row === 'string' ? row : row?.month)
-      .filter(Boolean))].slice(0, 6).reverse();
+    const currentMonth = monthOf(todayDhaka());
+    const months = Array.from({ length: 6 }, (_, index) => addMonths(currentMonth, index - 5));
     if (!months.length) {
       setMonthlyTrend([]);
       return () => { active = false; };
@@ -38,7 +37,7 @@ export default function Home() {
       if (active) setMonthlyTrend([]);
     });
     return () => { active = false; };
-  }, [s.gid, s.data.months]);
+  }, [s.gid]);
   const trendMax = Math.max(1, ...monthlyTrend.map(row => row.total));
   const latestTrend = monthlyTrend[monthlyTrend.length - 1];
   const previousTrend = monthlyTrend[monthlyTrend.length - 2];

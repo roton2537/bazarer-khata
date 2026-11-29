@@ -43,7 +43,7 @@ export default function Report() {
     };
   }, []);
   const shareSummary = async () => {
-    const lines = [`${g.name} — ${monthLabel(s.month)}${finalized ? '' : t(" (খসড়া)")}`, `মোট বাজার: ${fmtMoney(rep.total, g)}`,
+    const lines = [`${g.name} — ${monthLabel(s.month)}${finalized ? '' : t(" (খসড়া)")}`, `${t("মোট বাজার")}: ${fmtMoney(rep.total, g)}`,
       ...(rep.settlements.length ? [t("কে কাকে কত দেবেন:"), ...rep.settlements.map((x) => `• ${x.from_name} → ${x.to_name}: ${fmtMoney(x.amount, g)}`)] : [t("সবার হিসাব মিটেছে ✓")])];
     const text = lines.join('\n');
     try { if (navigator.share) await navigator.share({ title: g.name, text }); else { await navigator.clipboard.writeText(text); toast(t("সারাংশ কপি হয়েছে।")); } }
@@ -59,17 +59,16 @@ export default function Report() {
     if (!await ask({title: dayLabel(selectedDate) + ' তারিখের বাজার বন্ধ করবেন?', body:t("এই দিনের খরচ ও ভাগ সংরক্ষিত থাকবে। একই সদস্যরা অন্য তারিখে বাজার লিখতে পারবেন।"), confirmText:t("তারিখ বন্ধ করুন")})) return;
     run(async () => { await rpc('close_ledger_date', {p_group:s.gid,p_date:selectedDate}); await reload(); }, t("তারিখ বন্ধ হয়েছে।"));
   };
-  const printName = `${s.group.name} — ${monthLabel(s.month)} ${finalized ? t("(চূড়ান্ত)") : t("(খসড়া)")}`;
 
   return (
     <>
       <Header title={t("মাসিক রিপোর্ট")} />
       <div className="card khai-report-summary report-overview" style={{ marginTop: 12 }}>
-        <div className="row between"><h2 className="break">{printName}</h2></div>
-        <div className="row between" style={{ marginTop: 6 }}><span className="muted">{t("মোট বাজার")}</span><b style={{ fontSize: 22 }}>{fmtMoney(rep.total, g)}</b></div>
-        <div className="khai-outstanding"><div>{t("এখনো বাকি: ")}{fmtMoney(outstanding, g)}</div><div className="small muted">{outstanding ? t("পরিশোধ প্রাপক নিশ্চিত করলে অবশিষ্ট হিসাব কমবে।") : t("সব হিসাব মিটেছে ✓")}</div></div>
-        {finalized ? <p className="small muted">{t("চূড়ান্ত করেছেন ")}{rep.finalized_by_name || t("অ্যাডমিন")} · {dateLabel(new Date(rep.finalized_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }))}</p>
-          : <p className="small muted">{t("এই মাসের মোট হিসাবে খোলা ও বন্ধ তারিখের বাজার রয়েছে।")}</p>}
+        <dl className="report-metrics">
+          <div><dt>{t("মোট বাজার")}</dt><dd>{fmtMoney(rep.total, g)}</dd></div>
+          <div><dt>{t("বাকি পরিশোধ")}</dt><dd>{fmtMoney(outstanding, g)}</dd></div>
+        </dl>
+        {finalized && <p className="small muted">{t("চূড়ান্ত করেছেন ")}{rep.finalized_by_name || t("অ্যাডমিন")} · {dateLabel(new Date(rep.finalized_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }))}</p>}
         <div className="btn-row noprint">
           <button className="btn small secondary" onClick={shareSummary}>{t("সারাংশ শেয়ার করুন")}</button>
           <button className="btn small secondary" onClick={() => window.print()}>{t("PDF / প্রিন্ট")}</button>
@@ -77,29 +76,33 @@ export default function Report() {
       </div>
 
       <div className="section">
-        <h2>{t("কে কাকে কত দেবেন")}</h2>
+        <div className="report-section-title"><h2>{t("কে কাকে কত দেবেন")}</h2>
+          {rep.settlements.length > 0 && <small>{t("পরিশোধের সংখ্যা")} · {toBnDigits(rep.settlements.length)}</small>}
+        </div>
         {rep.settlements.length === 0 ? (
           <div className="card"><Empty icon="report" title={rep.members.length && rep.total ? t("সবার হিসাব মিটেছে ✓") : t("এখনও কোনো দেনা-পাওনা নেই")} /></div>
         ) : (
-          <SettlementCards settlements={rep.settlements} total={outstanding} group={g}
+          <SettlementCards settlements={rep.settlements} group={g}
             meId={meId} canPay={canPay} onPay={setPaySheet} />
         )}
         {canPay ? <div style={{ marginTop: 10 }}><button className="btn secondary" onClick={() => setPaySheet({})}>{t("+ অন্য পরিশোধ লিখুন")}</button></div> : null}
       </div>
 
-      <details className="section fold">
-        <summary><h2>{t("কে কত বাজার করেছেন, কার ভাগ কত")}</h2><span className="small muted">{t("খুলুন / বন্ধ করুন")}</span></summary>
-        {rep.members.length === 0 ? <div className="card"><Empty icon="report" title={t("এখনও কোনো হিসাব নেই")} /></div> : rep.members.map((m) => (
-          <div className="card" key={m.id} style={{ marginTop: 8 }}>
-            <div className="row"><Avatar name={m.name} id={m.id} /><b className="break grow">{m.name}{m.id === meId ? t(" (আমি)") : ''}</b><Balance value={m.balance} g={g} /></div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px 14px', marginTop: 8, fontSize: 14 }}>
-              <span className="muted">{t("বাজার")}</span><span className="muted">{t("ভাগ")}</span>
-              <b>{fmtMoney(m.purchased, g)}</b><b>{fmtMoney(m.share, g)}</b>
-              {m.sent || m.received ? <><span className="muted" style={{ marginTop: 4 }}>{t("পরিশোধ দিয়েছেন")}</span><span className="muted" style={{ marginTop: 4 }}>{t("পেয়েছেন")}</span>
-                <b>{fmtMoney(m.sent, g)}</b><b>{fmtMoney(m.received, g)}</b></> : null}
+      <details className="section fold member-breakdown">
+        <summary><h2>{t("সদস্যের বাজার ও ভাগ")}</h2><span>{toBnDigits(rep.members.length)} <i aria-hidden="true" /></span></summary>
+        {rep.members.length === 0 ? <Empty icon="report" title={t("এখনও কোনো হিসাব নেই")} /> : <ul>
+          {rep.members.map((m) => <li key={m.id}>
+            <div className="member-position"><Avatar sm name={m.name} id={m.id} />
+              <b>{m.name}{m.id === meId ? t(" (আমি)") : ''}</b><Balance value={m.balance} g={g} />
             </div>
-          </div>
-        ))}
+            <dl className="member-figures">
+              <div><dt>{t("বাজার")}</dt><dd>{fmtMoney(m.purchased, g)}</dd></div>
+              <div><dt>{t("ভাগ")}</dt><dd>{fmtMoney(m.share, g)}</dd></div>
+              {!!m.sent && <div><dt>{t("পরিশোধ দিয়েছেন")}</dt><dd>{fmtMoney(m.sent, g)}</dd></div>}
+              {!!m.received && <div><dt>{t("পেয়েছেন")}</dt><dd>{fmtMoney(m.received, g)}</dd></div>}
+            </dl>
+          </li>)}
+        </ul>}
       </details>
 
       <ProductReport />
@@ -143,7 +146,7 @@ export default function Report() {
         <button className="btn secondary" disabled={s.data.members.filter(m => !m.left_on).length < 2} onClick={() => setAdjSheet(true)}>{t("+ সমন্বয় যোগ করুন")}</button>
       </div> : null}
 
-      <section className="section card stack">
+      {((s.isAdmin && !finalized) || s.data.closures.length > 0) && <section className="section card stack">
         {s.isAdmin && !finalized && <form className="stack" onSubmit={e => {e.preventDefault(); closeDate();}}>
           <Field label={t("বাজার বন্ধের তারিখ")}><input type="date" required min={s.month} max={s.month === monthOf(today) ? today : new Date(Date.parse(addMonths(s.month,1))-86400000).toISOString().slice(0,10)} value={selectedDate} onChange={e => setSelectedDate(e.target.value)} /></Field>
           <Btn busy={busy} disabled={s.data.closures.some(d => d.ledger_date === selectedDate)}>{t("এই তারিখ বন্ধ করুন")}</Btn>
@@ -151,7 +154,7 @@ export default function Report() {
         {s.data.closures.map(d => <details key={d.ledger_date}><summary>{dayLabel(d.ledger_date)}{t(" · বন্ধ · ")}{fmtMoney(d.report.total,g)}</summary>
           {d.report.purchases.map(p => <div className="item" key={p.id}><b>{p.description} · {fmtMoney(p.amount,g)}</b><div>{p.buyer}</div>{(p.shares || []).map((x,i) => <small key={i}>{x.member} · {fmtMoney(x.share,g)} </small>)}</div>)}
         </details>)}
-      </section>
+      </section>}
 
       {paySheet ? <PaySheet init={paySheet} onClose={() => setPaySheet(null)} /> : null}
       {adjSheet ? <AdjustSheet onClose={() => setAdjSheet(false)} /> : null}
@@ -242,7 +245,7 @@ function AdjustSheet({ onClose }) {
   );
 }
 
-function SettlementCards({ settlements, total, group, meId, canPay, onPay }) {
+function SettlementCards({ settlements, group, meId, canPay, onPay }) {
   const recipients = new Map();
   for (const payment of settlements) {
     if (!recipients.has(payment.to)) {
@@ -254,17 +257,30 @@ function SettlementCards({ settlements, total, group, meId, canPay, onPay }) {
   }
 
   return <div className="settlement-list">
-    <div className="settlement-total">
-      <span>{t("মোট লেনদেন")} · {toBnDigits(settlements.length)}</span>
-      <strong>{fmtMoney(total, group)}</strong>
-    </div>
-    {Array.from(recipients, ([id, recipient]) => (
-      <details key={id} open className={'settlement-card' + (id === meId ? ' settlement-mine' : '')}>
+    {Array.from(recipients, ([id, recipient]) => {
+      const mine = id === meId;
+      const cardClass = 'settlement-card' + (mine ? ' settlement-mine' : '');
+      const name = mine ? t("আপনি") : recipient.name;
+      const first = recipient.payments[0];
+      const payButton = (payment) => canPay && payment.from === meId && (
+        <button className="btn small noprint" onClick={() => onPay({ to: id, amount: payment.amount })}>
+          {t("পরিশোধ লিখুন")}
+        </button>
+      );
+      if (recipient.payments.length === 1) {
+        return <div key={id} className={cardClass + ' settlement-single'}>
+          <Avatar name={recipient.name} id={id} />
+          <div className="settlement-person"><small>{t("প্রাপক")}</small><b>{name}</b>
+            <small>{t("যিনি দেবেন")} · {first.from === meId ? t("আপনি") : first.from_name}</small>
+          </div>
+          <strong>{fmtMoney(first.amount, group)}</strong>
+          {payButton(first)}
+        </div>;
+      }
+      return <details key={id} open className={cardClass}>
         <summary>
           <Avatar name={recipient.name} id={id} />
-          <span className="settlement-person"><small>{t("প্রাপক")}</small>
-            <b>{id === meId ? t("আপনি") : recipient.name}</b>
-          </span>
+          <span className="settlement-person"><small>{t("প্রাপক")}</small><b>{name}</b></span>
           <strong>{fmtMoney(recipient.amount, group)}</strong>
           <i aria-hidden="true" />
         </summary>
@@ -275,14 +291,10 @@ function SettlementCards({ settlements, total, group, meId, canPay, onPay }) {
               {payment.from === meId ? t("আপনি") : payment.from_name}
             </span>
             <b>{fmtMoney(payment.amount, group)}</b>
-            {canPay && payment.from === meId && (
-              <button className="btn small noprint" onClick={() => onPay({ to: id, amount: payment.amount })}>
-                {t("পরিশোধ লিখুন")}
-              </button>
-            )}
+            {payButton(payment)}
           </li>
         ))}</ul>
-      </details>
-    ))}
+      </details>;
+    })}
   </div>;
 }

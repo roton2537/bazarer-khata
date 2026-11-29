@@ -5,6 +5,8 @@ let current = 'bn';
 export function setCurrentLanguage(language){current=language==='en'?'en':'bn';}
 export function language(){return current;}
 const english = {
+'আপনার দেনা–পাওনা':'Your payments', 'পুরো হিসাব দেখুন':'View full report', 'এই মাসে আপনার কোনো বাকি নেই।':'You have no outstanding payments this month.',
+'যাঁকে দেবেন':'Pay to', 'যাঁর কাছ থেকে পাবেন':'Receive from', 'সদস্যদের হিসাব':'Member accounts',
 'বাকি পরিশোধ':'Left to settle', 'পরিশোধের সংখ্যা':'Transfers', 'সদস্যের বাজার ও ভাগ':'Member spending and shares', 'প্রাপক':'Recipient', 'যিনি দেবেন':'Payer',
 'চ্যাট':'Chat',
 "অনুমোদন পাওয়া যায়নি। কোডের মেয়াদ শেষ হলে আবার কোড নিন।":"No approval yet. If the code expired, request a code again.",

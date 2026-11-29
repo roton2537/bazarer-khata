@@ -361,7 +361,7 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .settlement-payment-row { padding:16px 4px; }
 }
 @media screen and (max-width:759px) {
-  .nav .nav-in { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .nav .nav-in { grid-template-columns:none; }
   .nav .nav-in a { gap:3px; }
   .nav .nav-in a svg { width:19px; height:19px; }
   .nav .nav-in a { font-size:clamp(9px,2.6vw,11px); }

@@ -26,7 +26,7 @@ export default function Report() {
   useEffect(() => {
     const expanded = new Set();
     const prepare = () => {
-      for (const detail of document.querySelectorAll('details.fold:not([open]), details.settlement-card:not([open])')) {
+      for (const detail of document.querySelectorAll('details.fold:not([open])')) {
         expanded.add(detail);
         detail.open = true;
       }
@@ -85,14 +85,14 @@ export default function Report() {
           <SettlementCards settlements={rep.settlements} group={g}
             meId={meId} canPay={canPay} onPay={setPaySheet} />
         )}
-        {canPay ? <div style={{ marginTop: 10 }}><button className="btn secondary" onClick={() => setPaySheet({})}>{t("+ অন্য পরিশোধ লিখুন")}</button></div> : null}
       </div>
 
       <ProductReport />
-      {rep.payments.length > 0 ? (
+      {(rep.payments.length > 0 || canPay) ? (
         <div className="section">
           <h2>{t("পরিশোধের তালিকা")}</h2>
-          <div className="card" style={{ marginTop: 8 }}>
+          {canPay && <div className="btn-row noprint"><button className="btn secondary" onClick={() => setPaySheet({})}>{t("+ অন্য পরিশোধ লিখুন")}</button></div>}
+          {rep.payments.length > 0 && <div className="card" style={{ marginTop: 8 }}>
             {rep.payments.map((p) => {
               const [kind, label] = PAY_STATUS[p.status] || ['gray', p.status];
               return (
@@ -110,7 +110,7 @@ export default function Report() {
                 </div>
               );
             })}
-          </div>
+          </div>}
         </div>
       ) : null}
 
@@ -229,55 +229,30 @@ function AdjustSheet({ onClose }) {
 }
 
 function SettlementCards({ settlements, group, meId, canPay, onPay }) {
-  const recipients = new Map();
-  for (const payment of settlements) {
-    if (!recipients.has(payment.to)) {
-      recipients.set(payment.to, { name: payment.to_name, amount: 0, payments: [] });
-    }
-    const recipient = recipients.get(payment.to);
-    recipient.amount += payment.amount;
-    recipient.payments.push(payment);
-  }
-
-  return <div className="settlement-list">
-    {Array.from(recipients, ([id, recipient]) => {
-      const mine = id === meId;
-      const cardClass = 'settlement-card' + (mine ? ' settlement-mine' : '');
-      const name = mine ? t("আপনি") : recipient.name;
-      const rows = recipient.payments.map((payment) => (
-        <li className="transfer-route" key={payment.from}>
-          <div className="route-profile">
-            <Avatar id={payment.from} name={payment.from_name} />
-            <b>{payment.from_name}{payment.from === meId ? t(" (আমি)") : ''}</b>
-            <small>{t("যিনি দেবেন")}</small>
-          </div>
-          <div className="route-amount">
-            <strong>{fmtMoney(payment.amount, group)}</strong>
-            <span className="route-arrow" aria-hidden="true" />
-          </div>
-          <div className="route-profile">
-            <Avatar id={id} name={recipient.name} />
-            <b>{recipient.name}{mine ? t(" (আমি)") : ''}</b>
-            <small>{t("প্রাপক")}</small>
-          </div>
-          {canPay && payment.from === meId && (
-            <button className="btn small noprint" onClick={() => onPay({ to: id, amount: payment.amount })}>
-              {t("পরিশোধ লিখুন")}
-            </button>
-          )}
-        </li>
-      ));
-      if (rows.length === 1) {
-        return <div className={cardClass} key={id}><ul>{rows}</ul></div>;
-      }
-      return <details className={cardClass} key={id} open>
-        <summary>
-          <span>{t("প্রাপক")} · <b>{name}</b></span>
-          <strong>{fmtMoney(recipient.amount, group)}</strong>
-          <i aria-hidden="true" />
-        </summary>
-        <ul>{rows}</ul>
-      </details>;
-    })}
-  </div>;
+  return <ul className="settlement-list">
+    {settlements.map((payment) => (
+      <li key={payment.from + ':' + payment.to}
+        className={'settlement-card transfer-route' + (payment.to === meId ? ' settlement-mine' : '')}>
+        <div className="route-profile">
+          <Avatar id={payment.from} name={payment.from_name} />
+          <b>{payment.from_name}{payment.from === meId ? t(" (আমি)") : ''}</b>
+          <small>{t("যিনি দেবেন")}</small>
+        </div>
+        <div className="route-amount">
+          <strong>{fmtMoney(payment.amount, group)}</strong>
+          <span className="route-arrow" aria-hidden="true" />
+        </div>
+        <div className="route-profile">
+          <Avatar id={payment.to} name={payment.to_name} />
+          <b>{payment.to_name}{payment.to === meId ? t(" (আমি)") : ''}</b>
+          <small>{t("প্রাপক")}</small>
+        </div>
+        {canPay && payment.from === meId && (
+          <button className="btn small noprint" onClick={() => onPay({ to: payment.to, amount: payment.amount })}>
+            {t("পরিশোধ লিখুন")}
+          </button>
+        )}
+      </li>
+    ))}
+  </ul>;
 }

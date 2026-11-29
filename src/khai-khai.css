@@ -219,3 +219,24 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .nav .nav-in a {min-width:0;padding-inline:0;}
 }
 @media screen and (max-width:375px) { .nav .nav-in a {font-size:10px;} }
+
+/* Monthly settlement breakdown */
+.settlement-list { display: grid; gap: 10px; margin-top: 8px; }
+.settlement-total { padding: 14px 18px; background: radial-gradient(circle at 105% -25%, #ffffff12 23%, transparent 23.5%), #174d3d; color: white; border-radius: 18px; overflow-wrap: anywhere; }
+.settlement-total span { color: #e0eee7; font-size: .875rem; }
+.settlement-total strong { display: block; font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.4; }
+.settlement-card { min-width: 0; border-radius: 16px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+.settlement-mine { border-color: #83b69b; }
+.settlement-card summary, .settlement-card li { display: grid; align-items: center; gap: 8px; }
+.settlement-card summary { grid-template-columns: auto minmax(0,1fr) minmax(0,auto) 10px; padding: 12px; min-height: 54px; list-style: none; cursor: pointer; border-radius: inherit; }
+.settlement-card summary::-webkit-details-marker { display: none; }
+.settlement-card summary i { width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.settlement-card[open] summary i { transform: rotate(225deg); }
+.settlement-person, .settlement-card strong, .settlement-card li>b { min-width: 0; overflow-wrap: anywhere; }
+.settlement-person small { display: block; color: var(--muted); font-size: .78rem; }
+.settlement-card strong, .settlement-card li>b { text-align: end; font-variant-numeric: tabular-nums; }
+.settlement-card ul { list-style: none; margin: 0 12px; padding: 0; border-top: 1px solid var(--line); }
+.settlement-card li { grid-template-columns: auto minmax(0,1fr) minmax(0,auto); padding: 10px 0; }
+.settlement-card li + li { border-top: 1px dashed var(--line); }
+.settlement-card li button { grid-column: 2 / -1; justify-self: start; min-height: 44px; }
+@media print { .settlement-card { break-inside: avoid; box-shadow: none; } .settlement-total, .settlement-total span { color: #14331f; background: white; } }

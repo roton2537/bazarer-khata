@@ -31,6 +31,13 @@ export async function newDb(latest = false) {
     for (const migration of ['0009_owner_purchases.sql','0010_date_closures.sql','0011_individual_products.sql','0012_member_photos.sql']) {
       await db.exec(readFileSync(join(here, '../supabase/migrations', migration), 'utf8'));
     }
+    // Exercise the current chat schema in PGlite; realtime publication and
+    // the external push trigger are Supabase-hosted integration points.
+    const chatMigration = readFileSync(join(here, '../supabase/migrations/20261128120000_group_chat.sql'), 'utf8')
+      .replace(/^alter publication supabase_realtime add table public\.group_chat_messages;\s*$/m, '')
+      .replace(/^create trigger messmate_chat_push[\s\S]*?;\s*$/m, '');
+    await db.exec(chatMigration);
+    await db.exec(readFileSync(join(here, '../supabase/migrations/20261129230000_foreign_key_index_maintenance.sql'), 'utf8'));
   }
   return db;
 }

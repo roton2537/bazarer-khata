@@ -44,6 +44,17 @@ const english = {
   'মাসভিত্তিক বাজারের তুলনা':'Monthly spending trend','শেষ ৬ মাস':'Last 6 months','সর্বশেষ মাসের বাজার':'Latest month spending','আগের মাসের তুলনায়':'vs previous month','আগের মাসের তথ্য নেই':'No previous month data','এখনও মাসভিত্তিক হিসাব নেই':'No monthly data yet',
   'মাসিক বাজেট':'Monthly budget','বাজেট':'Budget','বাজেট পরিবর্তন':'Edit budget','বাজেটের পরিমাণ':'Budget amount','বাজেট সংরক্ষণ':'Save budget','বাজেট সরান':'Remove budget','বাজেট শূন্যের বেশি হতে হবে।':'Budget must be greater than zero.','মাসিক বাজেট সংরক্ষিত হয়েছে।':'Monthly budget saved.','মাসিক বাজেট সরানো হয়েছে।':'Monthly budget removed.','চলতি মাসের জন্য মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে।':'Set a total spending limit for this month. A warning appears at 80%.','বর্তমান বাজেট':'Current budget','অবশিষ্ট বাজেট':'Budget remaining','বাজেট অতিক্রম':'Over budget by','বাজেটের ব্যবহার':'Budget usage','মাসিক বাজেট অতিক্রম হয়েছে।':'Monthly budget exceeded.','সতর্কতা: বাজেটের ৮০% ব্যবহার হয়েছে।':'Warning: 80% of the budget has been used.','শুধু অ্যাডমিন বাজেট পরিবর্তন করতে পারবেন।':'Only an admin can change the budget.'
 
+  ,'দৈনিক খরচের বিশ্লেষণ':'Daily spending insights'
+  ,'স্মার্ট খরচের বিশ্লেষণ':'Smart spending insights'
+  ,'দৈনিক হিসাব':'Daily overview'
+  ,'আজকের খরচ':"Today's spending"
+  ,'মাসের দৈনিক গড়':'Monthly daily average'
+  ,'দৈনিক গড় খরচ':'Average daily spend'
+  ,'সবচেয়ে বেশি খরচের দিন':'Highest-spending day'
+  ,'আজ খরচ বেশি হয়েছে':'High spending today'
+  ,'আজকের খরচ দৈনিক গড়ের অন্তত ১.৫ গুণ।':"Today's spending is at least 1.5× the daily average."
+  ,'এই মাসে দৈনিক খরচের তথ্য নেই।':'No daily spending data this month.'
+
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

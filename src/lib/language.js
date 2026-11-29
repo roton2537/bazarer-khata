@@ -55,6 +55,17 @@ const english = {
   ,'আজকের খরচ দৈনিক গড়ের অন্তত ১.৫ গুণ।':"Today's spending is at least 1.5× the daily average."
   ,'এই মাসে দৈনিক খরচের তথ্য নেই।':'No daily spending data this month.'
 
+
+'আমার হিসাব':'My settlement',
+'আমাকে দিতে হবে':'I need to pay',
+'আমি পাব':'I will receive',
+'আমার পাঠানো অপেক্ষায়':'Sent by me · pending',
+'আমার কাছে অপেক্ষায়':'Sent to me · pending',
+'অপেক্ষমাণ পরিশোধ প্রাপক নিশ্চিত না করা পর্যন্ত বাকি হিসাব থেকে কমবে না।':'Pending payments do not reduce balances until the recipient confirms.',
+'নোট (ঐচ্ছিক)':'Note (optional)',
+'নোট':'Note',
+'যেমন: বিকাশে পাঠানো হয়েছে':'e.g. Sent via mobile banking',
+
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

@@ -11,6 +11,8 @@ import { Btn, useAction } from '../ui.jsx';
 export default function Home() {
   const s = useStore(); const g = s.group; const rep = s.data.report;
   const my = s.myRow;
+  const balance = my?.balance;
+  const balanceLabel = balance > 0 ? t('আপনি পাবেন') : balance < 0 ? t('আপনি দেবেন') : t('আপনার দেনা–পাওনা');
   const incoming = (rep.payments || []).filter(p => p.status === 'pending' && p.to === s.me?.id);
   const outgoing = (rep.payments || []).filter(p => p.status === 'pending' && p.from === s.me?.id);
   const recently = id => { const t = s.data.paymentMeta?.[id]?.reminded_at; return !!t && Date.now() - new Date(t).getTime() < 864e5; };
@@ -31,6 +33,10 @@ export default function Home() {
         <div className="big">{fmtMoney(rep.total, g)}</div>
         <div className="split">
           <div className="mini"><span className="lbl">{t("আপনার ভাগ")}</span><strong className="v">{fmtMoney(my?.share ?? 0, g)}</strong></div>
+          <div className="mini">
+            <span className="lbl">{balanceLabel}</span>
+            <strong className="v">{balance == null ? '—' : balance === 0 ? t("মিটেছে ✓") : fmtMoney(Math.abs(balance), g)}</strong>
+          </div>
         </div>
       </section>
 

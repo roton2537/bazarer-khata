@@ -306,3 +306,21 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .khai-insight-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .khai-insight-stat:last-child { grid-column:1 / -1; }
 }
+
+
+/* Personal settlement summary and payment notes remain readable on small screens. */
+.settlement-personal { min-width:0; }
+.settlement-personal h2 { margin:0 0 10px; font-size:17px; }
+.settlement-personal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.settlement-personal-grid > div { display:grid; gap:5px; min-width:0; padding:11px; border:1px solid var(--line); border-radius:13px; background:var(--surface,#fffdf8); }
+.settlement-personal-grid span { color:var(--muted); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+.settlement-personal-grid strong { font-size:clamp(15px,4vw,20px); line-height:1.3; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.settlement-personal > .small { margin:10px 0 0; line-height:1.5; }
+@media (max-width:360px) {
+  .settlement-personal-grid { gap:7px; }
+  .settlement-personal-grid > div { padding:9px; }
+  .settlement-personal-grid span { font-size:11px; }
+}
+@media (min-width:760px) {
+  .settlement-personal-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}

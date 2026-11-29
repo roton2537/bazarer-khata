@@ -17,10 +17,10 @@ test('all audited foreign-key columns have supporting indexes', async () => {
       order by indexname
     `)).rows;
     assert.deepEqual(rows, [
-      { schemaname: 'private', tablename: 'legacy_device_requests', indexname: 'idx_legacy_device_requests_approved_by' },
-      { schemaname: 'private', tablename: 'legacy_device_requests', indexname: 'idx_legacy_device_requests_member' },
       { schemaname: 'public', tablename: 'closed_dates', indexname: 'idx_closed_dates_closed_by' },
       { schemaname: 'public', tablename: 'group_chat_mutes', indexname: 'idx_group_chat_mutes_user' },
+      { schemaname: 'private', tablename: 'legacy_device_requests', indexname: 'idx_legacy_device_requests_approved_by' },
+      { schemaname: 'private', tablename: 'legacy_device_requests', indexname: 'idx_legacy_device_requests_member' },
     ]);
   } finally {
     await db.close();

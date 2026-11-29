@@ -150,7 +150,7 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .app:has(+ .mobile-quick-add) .cta-bar:not(.form) { display:none; }
 }
 
-.khai-home .khai-hero .split { grid-template-columns:minmax(0,1fr); }
+.khai-home .khai-hero .split { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
 @media screen and (max-width:759px) {
   .khai-masthead .khai-wordmark { font-size:24px; }

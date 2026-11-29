@@ -327,3 +327,19 @@ test('একবারের আমন্ত্রণ, বাতিল, ফোন
   await ctx.fails(accept('phone',memberRestore,''),/বাতিল/);
   await ctx.fails(accept('phone',fresh,''),/বাতিল/);
 });
+
+test('মাসিক বাজেট: শুধু অ্যাডমিন নির্ধারণ ও সরাতে পারেন; সদস্য দেখতে পারেন; অন্য গ্রুপে প্রবেশ নেই', async () => {
+  const ctx = new Ctx(await newDb(true));
+  const { gid } = await fourMembers(ctx);
+  const budget = T(5000);
+  await ctx.rpc('rahim','set_month_budget',gid,'2026-11-01',budget);
+  const row = (await ctx.as('karim',"select amount from monthly_budgets where group_id=$1 and month='2026-11-01'",[gid])).rows[0];
+  assert.equal(Number(row.amount),budget);
+  await ctx.fails(ctx.rpc('karim','set_month_budget',gid,'2026-11-01',T(6000)),/শুধু অ্যাডমিন/);
+  await ctx.fails(ctx.rpc('rahim','set_month_budget',gid,'2026-11-01',0),/শূন্যের বেশি/);
+  await ctx.fails(ctx.rpc('rahim','set_month_budget',gid,'2026-11-10',budget),/মাসের প্রথম তারিখ/);
+  await ctx.user('outsider');
+  assert.equal((await ctx.as('outsider','select count(*)::int c from monthly_budgets')).rows[0].c,0);
+  await ctx.rpc('rahim','set_month_budget',gid,'2026-11-01',null);
+  assert.equal((await ctx.as('rahim','select count(*)::int c from monthly_budgets')).rows[0].c,0);
+});

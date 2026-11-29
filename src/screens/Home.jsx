@@ -20,6 +20,14 @@ export default function Home() {
   const recent = s.data.purchases.slice(0, 4);
   const memberBalances = [...(rep.members || [])].sort((a, b) => Number(a.balance || 0) - Number(b.balance || 0));
   const [monthlyTrend, setMonthlyTrend] = React.useState([]);
+  const [monthlyBudget, setMonthlyBudget] = React.useState(null);
+  React.useEffect(() => {
+    let active = true;
+    rpc('get_month_budget', { p_group: s.gid, p_month: s.month })
+      .then(row => { if (active) setMonthlyBudget(row || null); })
+      .catch(() => { if (active) setMonthlyBudget(null); });
+    return () => { active = false; };
+  }, [s.gid, s.month]);
   React.useEffect(() => {
     let active = true;
     const currentMonth = monthOf(todayDhaka());
@@ -70,6 +78,16 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {monthlyBudget && <section className="card khai-card khai-budget-card" aria-label={t("মাসিক বাজেট")}>
+        <div className="khai-section-head"><h2>{t("মাসিক বাজেট")}</h2><a href="#/settings">{t("বাজেট পরিবর্তন")}</a></div>
+        <div className="khai-budget-numbers"><strong>{fmtMoney(rep.total, g)}</strong><span className="small muted">{t("বাজেট")} {fmtMoney(monthlyBudget.amount, g)}</span></div>
+        <div className="khai-budget-track" role="meter" aria-label={t("বাজেটের ব্যবহার")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(rep.total / monthlyBudget.amount * 100))}>
+          <i className={rep.total > monthlyBudget.amount ? "over" : ""} style={{width: Math.min(100, rep.total / monthlyBudget.amount * 100) + "%"}} />
+        </div>
+        <div className="khai-budget-foot"><span className="small">{rep.total > monthlyBudget.amount ? t("বাজেট অতিক্রম") : t("অবশিষ্ট বাজেট")} {fmtMoney(Math.abs(monthlyBudget.amount - rep.total), g)}</span><b className={rep.total > monthlyBudget.amount ? "khai-budget-over" : ""}>{toBnDigits(Math.round(rep.total / monthlyBudget.amount * 100))}%</b></div>
+        {rep.total >= monthlyBudget.amount * 0.8 && <p className="small khai-budget-warning">{rep.total > monthlyBudget.amount ? t("মাসিক বাজেট অতিক্রম হয়েছে।") : t("সতর্কতা: বাজেটের ৮০% ব্যবহার হয়েছে।")}</p>}
+      </section>}
 
       <section className="card khai-card" aria-label={t("মাসভিত্তিক বাজারের তুলনা")}>
         <div className="khai-section-head">

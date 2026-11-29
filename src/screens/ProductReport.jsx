@@ -12,7 +12,7 @@ export default function ProductReport(){
   const rows=new Map();
   for(const p of s.data.purchases){
     if (buyer && p.buyer_id!==buyer || date && p.bazar_date!==date) continue;
-    const products=p.purchase_items.length?p.purchase_items:[{name:p.description,amount:p.amount}];
+    const products=p.purchase_items?.length?p.purchase_items:[{name:p.description,amount:p.amount}];
     for(const item of products){
       const name=item.name.trim();
       const key=name.normalize('NFC').toLocaleLowerCase();
@@ -24,12 +24,12 @@ export default function ProductReport(){
   const products=[...rows.values()].sort((a,b)=>b.total-a.total);
   return <section className="card section stack product-report">
     <h2>{t("পণ্যভিত্তিক রিপোর্ট")}</h2>
-    <details className="noprint report-filter"><summary>{t("ফিল্টার")}</summary><div className="report-filter-grid">
+    <div role="group" aria-label={t("ফিল্টার")} className="noprint report-filter-grid">
       <Field label={t("পণ্য খুঁজুন")}><input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></Field>
       <Field label={t("ক্রেতা")}><select value={buyer} onChange={e=>setBuyer(e.target.value)}><option value="">{t("সব সদস্য")}</option>{s.data.members.map(m=><option key={m.id} value={m.id}>{m.display_name}</option>)}</select></Field>
       <Field label={t("তারিখ")}><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></Field>
       <button className="btn small secondary" onClick={()=>{setSearch('');setBuyer('');setDate('');}}>{t("সব পণ্য দেখুন")}</button>
-    </div></details>
+    </div>
     <table className="product-table">
       <thead><tr><th>{t("পণ্য")}</th><th style={{textAlign:'center'}}>{t("কতবার")}</th><th style={{textAlign:'right'}}>{t("মোট খরচ")}</th></tr></thead>
       <tbody>{products.map(p=><tr key={p.name} style={{borderTop:'1px solid var(--line)'}}><td className="break" style={{padding:'10px 0'}}>{p.name}</td><td style={{textAlign:'center'}}>{toBnDigits(p.count)}</td><td style={{textAlign:'right'}}>{fmtMoney(p.total,s.group)}</td></tr>)}</tbody>

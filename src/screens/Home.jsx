@@ -10,14 +10,14 @@ import { Btn, useAction } from '../ui.jsx';
 export default function Home() {
   const s = useStore(); const g = s.group; const rep = s.data.report;
   const my = s.myRow;
+  const balance = my?.balance;
+  const balanceLabel = balance > 0 ? t('আপনি পাবেন') : balance < 0 ? t('আপনি দেবেন') : t('আপনার দেনা–পাওনা');
   const incoming = (rep.payments || []).filter(p => p.status === 'pending' && p.to === s.me?.id);
   const outgoing = (rep.payments || []).filter(p => p.status === 'pending' && p.from === s.me?.id);
   const recently = id => { const t = s.data.paymentMeta?.[id]?.reminded_at; return !!t && Date.now() - new Date(t).getTime() < 864e5; };
   const [busy, run] = useAction();
   const nameOf = id => s.data.members.find(m => m.id === id)?.display_name || '';
   const recent = s.data.purchases.slice(0, 4);
-  // Progress describes the member's share of *this month's purchases*, not the money settled.
-  const sharePercent = rep.total > 0 ? Math.max(0, Math.min(100, Math.round(100 * (my?.share || 0) / rep.total))) : 0;
   const remind = p => run(async () => { await rpc('remind_payment', { p_id: p.id }); await s.reloadGroup(); }, `${p.to_name}-কে মনে করানো হয়েছে।`);
   const confirm = id => run(async () => { await rpc('confirm_payment', { p_id: id }); await s.reloadGroup(); }, t("নিশ্চিত করা হয়েছে।"));
 
@@ -25,13 +25,24 @@ export default function Home() {
     <div className="khai-home">
       <Header />
       <section className="hero khai-hero" aria-label={t("মাসের হিসাব")}>
-        <div className="lbl">{t("এ মাসে মোট বাজার")}</div>
-        <div className="big">{fmtMoney(rep.total, g)}</div>
         <div className="split">
-          <div className="mini"><span className="lbl">{t("আপনার ভাগ")}</span><strong className="v">{fmtMoney(my?.share ?? 0, g)}</strong></div>
+          <div className="mini">
+            <span className="lbl">{t("এ মাসে মোট বাজার")}</span>
+            <strong className="v">{fmtMoney(rep.total, g)}</strong>
+          </div>
+          <div className="mini">
+            <span className="lbl">{t("আপনার ভাগ")}</span>
+            <strong className="v">{fmtMoney(my?.share ?? 0, g)}</strong>
+          </div>
+          <div className="mini">
+            <span className="lbl">{t("আপনি বাজার করেছেন")}</span>
+            <strong className="v">{fmtMoney(my?.purchased ?? 0, g)}</strong>
+          </div>
+          <div className="mini">
+            <span className="lbl">{balanceLabel}</span>
+            <strong className="v">{balance == null ? '—' : balance === 0 ? t("মিটেছে ✓") : fmtMoney(Math.abs(balance), g)}</strong>
+          </div>
         </div>
-        <div className="khai-progress-caption"><span>{t("মোট বাজারে আপনার অংশ")}</span><b>{toBnDigits(sharePercent)}%</b></div>
-        <div className="khai-progress" role="progressbar" aria-label={t("মোট বাজারে আপনার অংশ")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={sharePercent}><i style={{width: sharePercent + '%'}} /></div>
       </section>
 
       {s.isActive && rep.status !== 'finalized' && s.month === monthOf(todayDhaka()) && <div className="home-actions" aria-label={t("খাতার কাজ")}><a className="btn" href="#/add">{t("+ বাজার লিখুন")}</a></div>}
@@ -53,7 +64,7 @@ export default function Home() {
           return <div className="khai-spender" key={m.id}>
             <div className="khai-spender-row">
               <span className="grow"><b>{m.name}</b>{m.id === s.me?.id ? <span className="small muted">{t(" (আমি)")}</span> : null}</span>
-              <span className="small muted">{fmtMoney(m.purchased, g)}{t(" · ভাগ ")}{fmtMoney(m.share, g)}</span>
+              <span className="small muted">{fmtMoney(m.purchased, g)} · {toBnDigits(percent)}%</span>
             </div>
             <div className="khai-bar" role="meter" aria-label={m.name + t(" এর বাজার")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{width:percent + '%'}} /></div>
           </div>;

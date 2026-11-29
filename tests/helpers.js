@@ -55,6 +55,7 @@ export async function newDb(latest = false) {
     await db.exec(readFileSync(join(here, '../supabase/migrations/20261129202957_foreign_key_index_maintenance.sql'), 'utf8'));
     await db.exec(readFileSync(join(here, '../supabase/migrations/20261129205554_monthly_budget_management.sql'), 'utf8'));
     await db.exec(readFileSync(join(here, '../supabase/migrations/20261129205701_monthly_budget_read_rpc.sql'), 'utf8'));
+    await db.exec(readFileSync(join(here, '../supabase/migrations/20261129205948_monthly_budget_authenticated_read_policy.sql'), 'utf8'));
   }
   return db;
 }

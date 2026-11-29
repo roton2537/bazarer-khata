@@ -43,7 +43,7 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 .khai-hero > * { position:relative; z-index:1; }
 .khai-hero .lbl { color:#d4eadc; letter-spacing:.02em; font-size:13px; }
 .khai-hero .big { font-size:clamp(28px,8vw,40px); line-height:1.2; font-weight:900; margin:7px 0 14px; overflow-wrap:anywhere; }
-.khai-hero .split { gap:10px; margin-top:10px; }
+.khai-hero .split { gap:10px; margin-top:0; }
 .khai-hero .mini { min-width:0; padding:12px; border:1px solid #ffffff2e; background:#ffffff22; border-radius:16px; }
 .khai-hero .mini .lbl { display:block; letter-spacing:0; }
 .khai-hero .mini .v { display:block; font-size:clamp(15px,4.3vw,19px); line-height:1.4; margin-top:5px; overflow-wrap:anywhere; }

@@ -42,3 +42,16 @@ test('গোপন private টেবিল authenticated/anon পড়তে �
      where n.nspname='private' and c.relkind='r' and (has_table_privilege('authenticated', c.oid, 'select') or has_table_privilege('anon', c.oid, 'select'))`)).rows;
   assert.deepEqual(rows, []);
 });
+
+test('public SECURITY DEFINER functions pin their search_path', async () => {
+  const db = await newDb(true);
+  const rows = (await db.query(`
+    select p.proname, coalesce(array_to_string(p.proconfig, ','), '') config
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.prosecdef
+  `)).rows;
+  assert.ok(rows.length > 0, 'SECURITY DEFINER functions were not found');
+  const missing = rows.filter((row) => !row.config.split(',').some((item) => item.startsWith('search_path=')));
+  assert.deepEqual(missing.map((row) => row.proname), [], 'SECURITY DEFINER functions without pinned search_path');
+});

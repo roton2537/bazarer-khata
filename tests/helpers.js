@@ -38,6 +38,20 @@ export async function newDb(latest = false) {
       .replace(/^alter publication supabase_realtime add table public\.group_chat_messages;\s*$/m, '')
       .replace(/^create trigger messmate_chat_push[\s\S]*?;\s*$/m, '');
     await db.exec(chatMigration);
+    // This RPC was added in the live device-registration migration and is
+    // mirrored here because the PGlite fixture does not run hosted migrations.
+    await db.exec(`
+      create function public.device_push_enabled(p_endpoint text)
+      returns boolean language sql stable security definer set search_path = '' as $
+        select exists (
+          select 1 from public.push_subscriptions s
+          join public.profiles p on p.id = s.user_id
+          where s.user_id = auth.uid() and s.endpoint = p_endpoint and p.push_enabled
+        )
+      $;
+      revoke all on function public.device_push_enabled(text) from public, anon;
+      grant execute on function public.device_push_enabled(text) to authenticated;
+    `);
     await db.exec(readFileSync(join(here, '../supabase/migrations/20261129230000_foreign_key_index_maintenance.sql'), 'utf8'));
   }
   return db;

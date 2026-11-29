@@ -29,10 +29,19 @@ export default function Home() {
     <div className="khai-home">
       <Header />
       <section className="hero khai-hero" aria-label={t("মাসের হিসাব")}>
-        <div className="lbl">{t("এ মাসে মোট বাজার")}</div>
-        <div className="big">{fmtMoney(rep.total, g)}</div>
         <div className="split">
-          <div className="mini"><span className="lbl">{t("আপনার ভাগ")}</span><strong className="v">{fmtMoney(my?.share ?? 0, g)}</strong></div>
+          <div className="mini">
+            <span className="lbl">{t("এ মাসে মোট বাজার")}</span>
+            <strong className="v">{fmtMoney(rep.total, g)}</strong>
+          </div>
+          <div className="mini">
+            <span className="lbl">{t("আপনার ভাগ")}</span>
+            <strong className="v">{fmtMoney(my?.share ?? 0, g)}</strong>
+          </div>
+          <div className="mini">
+            <span className="lbl">{t("আপনি বাজার করেছেন")}</span>
+            <strong className="v">{fmtMoney(my?.purchased ?? 0, g)}</strong>
+          </div>
           <div className="mini">
             <span className="lbl">{balanceLabel}</span>
             <strong className="v">{balance == null ? '—' : balance === 0 ? t("মিটেছে ✓") : fmtMoney(Math.abs(balance), g)}</strong>

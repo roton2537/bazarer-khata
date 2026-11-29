@@ -3,7 +3,7 @@ import ProductReport from './ProductReport.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { Header, Balance, Avatar, Empty } from './parts.jsx';
-import { fmtMoney, parseMoney, minorToInput, monthLabel, dateLabel, dayLabel, todayDhaka, monthOf, addMonths, correctionWindowOpen, newToken } from '../lib/format.js';
+import { fmtMoney, parseMoney, minorToInput, toBnDigits, monthLabel, dateLabel, dayLabel, todayDhaka, monthOf, addMonths, correctionWindowOpen, newToken } from '../lib/format.js';
 import { Btn, Field, Sheet, Tag, useAction, useConfirm, useToast } from '../ui.jsx';
 import { rpc } from '../lib/supabase.js';
 
@@ -26,7 +26,7 @@ export default function Report() {
   useEffect(() => {
     const expanded = new Set();
     const prepare = () => {
-      for (const detail of document.querySelectorAll('details.fold:not([open])')) {
+      for (const detail of document.querySelectorAll('details.fold:not([open]), details.settlement-card:not([open])')) {
         expanded.add(detail);
         detail.open = true;
       }
@@ -78,14 +78,12 @@ export default function Report() {
 
       <div className="section">
         <h2>{t("কে কাকে কত দেবেন")}</h2>
-        <div className="card" style={{ marginTop: 8 }}>
-          {rep.settlements.length === 0 ? <Empty icon="report" title={rep.members.length && rep.total ? t("সবার হিসাব মিটেছে ✓") : t("এখনও কোনো দেনা-পাওনা নেই")} /> : rep.settlements.map((x, i) => (
-            <div className="item" key={i}>
-              <div className="pay-line"><Avatar sm name={x.from_name} id={x.from} /><span className="arrow">→</span><Avatar sm name={x.to_name} id={x.to} /><div className="grow break">{x.from === s.me?.id ? <b>{t("আপনি")}</b> : <b>{x.from_name}</b>} {x.to === s.me?.id ? <b>{t("আপনাকে")}</b> : <><b>{x.to_name}</b>কে</>} <b className="neg">{fmtMoney(x.amount, g)}</b> {x.from === s.me?.id ? t("দেবেন") : t("দেবেন")}।</div></div>
-              {canPay && x.from === meId ? <div className="btn-row"><button className="btn small" onClick={() => setPaySheet({ to: x.to, amount: x.amount })}>{t("পরিশোধ লিখুন")}</button></div> : null}
-            </div>
-          ))}
-        </div>
+        {rep.settlements.length === 0 ? (
+          <div className="card"><Empty icon="report" title={rep.members.length && rep.total ? t("সবার হিসাব মিটেছে ✓") : t("এখনও কোনো দেনা-পাওনা নেই")} /></div>
+        ) : (
+          <SettlementCards settlements={rep.settlements} total={outstanding} group={g}
+            meId={meId} canPay={canPay} onPay={setPaySheet} />
+        )}
         {canPay ? <div style={{ marginTop: 10 }}><button className="btn secondary" onClick={() => setPaySheet({})}>{t("+ অন্য পরিশোধ লিখুন")}</button></div> : null}
       </div>
 
@@ -242,4 +240,49 @@ function AdjustSheet({ onClose }) {
       </form>
     </Sheet>
   );
+}
+
+function SettlementCards({ settlements, total, group, meId, canPay, onPay }) {
+  const recipients = new Map();
+  for (const payment of settlements) {
+    if (!recipients.has(payment.to)) {
+      recipients.set(payment.to, { name: payment.to_name, amount: 0, payments: [] });
+    }
+    const recipient = recipients.get(payment.to);
+    recipient.amount += payment.amount;
+    recipient.payments.push(payment);
+  }
+
+  return <div className="settlement-list">
+    <div className="settlement-total">
+      <span>{t("মোট লেনদেন")} · {toBnDigits(settlements.length)}</span>
+      <strong>{fmtMoney(total, group)}</strong>
+    </div>
+    {Array.from(recipients, ([id, recipient]) => (
+      <details key={id} open className={'settlement-card' + (id === meId ? ' settlement-mine' : '')}>
+        <summary>
+          <Avatar name={recipient.name} id={id} />
+          <span className="settlement-person"><small>{t("প্রাপক")}</small>
+            <b>{id === meId ? t("আপনি") : recipient.name}</b>
+          </span>
+          <strong>{fmtMoney(recipient.amount, group)}</strong>
+          <i aria-hidden="true" />
+        </summary>
+        <ul>{recipient.payments.map((payment) => (
+          <li key={payment.from}>
+            <Avatar sm name={payment.from_name} id={payment.from} />
+            <span className="settlement-person"><small>{t("যিনি দেবেন")}</small>
+              {payment.from === meId ? t("আপনি") : payment.from_name}
+            </span>
+            <b>{fmtMoney(payment.amount, group)}</b>
+            {canPay && payment.from === meId && (
+              <button className="btn small noprint" onClick={() => onPay({ to: id, amount: payment.amount })}>
+                {t("পরিশোধ লিখুন")}
+              </button>
+            )}
+          </li>
+        ))}</ul>
+      </details>
+    ))}
+  </div>;
 }

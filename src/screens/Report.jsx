@@ -88,6 +88,7 @@ export default function Report() {
       </div>
 
       <ProductReport />
+      <MemberBreakdown purchases={s.data.purchases} members={s.data.members} group={g} />
       {(rep.payments.length > 0 || canPay) ? (
         <div className="section">
           <h2>{t("পরিশোধের তালিকা")}</h2>
@@ -255,4 +256,53 @@ function SettlementCards({ settlements, group, meId, canPay, onPay }) {
       </li>
     ))}
   </ul>;
+}
+
+
+function MemberBreakdown({ purchases, members, group }) {
+  const totals = new Map(members.map((member) => [member.id, {
+    id: member.id,
+    name: member.display_name,
+    purchased: 0,
+    share: 0,
+  }]));
+
+  for (const purchase of purchases) {
+    const buyer = totals.get(purchase.buyer_id);
+    if (buyer) buyer.purchased += Number(purchase.amount) || 0;
+    for (const allocation of purchase.purchase_shares || []) {
+      const member = totals.get(allocation.member_id);
+      if (member) member.share += Number(allocation.share) || 0;
+    }
+  }
+
+  const rows = [...totals.values()].filter((member) => member.purchased || member.share)
+    .sort((a, b) => b.purchased - a.purchased || a.name.localeCompare(b.name));
+  if (!rows.length) return null;
+
+  return (
+    <section className="section card stack member-breakdown">
+      <h2>{t("সদস্যের বাজার ও ভাগ")}</h2>
+      <details className="fold">
+        <summary>{t("কে কত বাজার করেছেন, কার ভাগ কত")}</summary>
+        <div className="stack" style={{ marginTop: 10 }}>
+          {rows.map((member) => {
+            const balance = member.purchased - member.share;
+            return (
+              <div className="item" key={member.id}>
+                <div className="row between">
+                  <b className="break">{member.name}</b>
+                  <strong className="amt">{fmtMoney(member.purchased, group)}</strong>
+                </div>
+                <div className="row between small muted">
+                  <span>{t("ভাগ")}: {fmtMoney(member.share, group)}</span>
+                  <span>{t("পার্থক্য")}: {balance > 0 ? "+" : ""}{fmtMoney(balance, group)}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </details>
+    </section>
+  );
 }

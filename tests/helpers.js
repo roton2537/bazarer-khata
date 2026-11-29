@@ -10,7 +10,7 @@ const MIGRATION = readFileSync(join(here, '../supabase/migrations/0001_bazar_kha
 export async function newDb(latest = false) {
   const db = new PGlite();
   await db.exec(`
-    create role anon nologin; create role authenticated nologin;
+    create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
     grant usage on schema public to anon, authenticated;
     create schema auth;
     create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}');
@@ -31,6 +31,28 @@ export async function newDb(latest = false) {
     for (const migration of ['0009_owner_purchases.sql','0010_date_closures.sql','0011_individual_products.sql','0012_member_photos.sql']) {
       await db.exec(readFileSync(join(here, '../supabase/migrations', migration), 'utf8'));
     }
+    await db.exec(readFileSync(join(here, '../supabase/migrations/20261127191500_legacy_device_recovery.sql'), 'utf8'));
+    // Exercise the current chat schema in PGlite; realtime publication and
+    // the external push trigger are Supabase-hosted integration points.
+    const chatMigration = readFileSync(join(here, '../supabase/migrations/20261128120000_group_chat.sql'), 'utf8')
+      .replace(/^alter publication supabase_realtime add table public\.group_chat_messages;\s*$/m, '')
+      .replace(/^create trigger messmate_chat_push[\s\S]*?;\s*$/m, '');
+    await db.exec(chatMigration);
+    // This RPC was added in the live device-registration migration and is
+    // mirrored here because the PGlite fixture does not run hosted migrations.
+    await db.exec(`
+      create function public.device_push_enabled(p_endpoint text)
+      returns boolean language sql stable security definer set search_path = '' as $$
+        select exists (
+          select 1 from public.push_subscriptions s
+          join public.profiles p on p.id = s.user_id
+          where s.user_id = auth.uid() and s.endpoint = p_endpoint and p.push_enabled
+        )
+      $$;
+      revoke all on function public.device_push_enabled(text) from public, anon;
+      grant execute on function public.device_push_enabled(text) to authenticated;
+    `);
+    await db.exec(readFileSync(join(here, '../supabase/migrations/20261129230000_foreign_key_index_maintenance.sql'), 'utf8'));
   }
   return db;
 }

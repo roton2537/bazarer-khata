@@ -226,22 +226,26 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 .report-metrics dd { font-size:clamp(1.1rem,4.8vw,1.6rem); font-weight:700; }
 .report-metrics dd, .member-figures dd { margin:2px 0 0; overflow-wrap:anywhere; }
 
-.member-ledger { margin-top:8px; background:var(--card); border:1px solid var(--line); border-radius:16px; }
-.member-ledger.mine { border-color:#83b69b; }
-.member-ledger summary { display:grid; grid-template-columns:auto minmax(0,1fr) fit-content(47%) 8px; align-items:center; gap:8px; padding:12px; min-height:52px; cursor:pointer; list-style:none; border-radius:inherit; overflow-wrap:anywhere; }
-.member-ledger summary::-webkit-details-marker { display:none; }
-.member-ledger summary>span:nth-last-child(2) { text-align:end; }
-.member-ledger summary i { width:7px; height:7px; border:solid var(--muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
-.member-ledger[open] summary i { transform:rotate(225deg); }
-.member-figures { margin:0 12px 12px; background:var(--bg); border-radius:10px; padding:8px 12px; }
-.member-figures dt,.member-transfers small { font-size:.8rem; color:var(--muted); }
-.member-figures dd { font-weight:600; }
-.member-transfers { list-style:none; margin:0; padding:0; }
-.member-ledger .member-transfers { margin:0 12px; }
-.member-transfers li { padding:10px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr) fit-content(48%); align-items:center; gap:4px 10px; overflow-wrap:anywhere; }
-.member-transfers small,.member-transfers b { display:block; }
-.member-transfers strong { text-align:end; font-variant-numeric:tabular-nums; }
-.member-transfers button { grid-column:1/-1; justify-self:start; min-height:44px; }
-.personal-settlement .khai-section-head { flex-wrap:wrap; gap:6px; }
-.personal-settlement .khai-section-head a { min-height:44px; display:inline-flex; align-items:center; }
-@media print { .member-ledger { break-inside:avoid; } .member-ledger summary i { visibility:hidden; } }
+/* Monthly settlement breakdown */
+.settlement-list { display: grid; gap: 10px; margin-top: 8px; }
+.settlement-card { min-width: 0; border-radius: 16px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+.settlement-mine { border-color: #83b69b; }
+.settlement-card summary, .settlement-card li { display: grid; align-items: center; gap: 8px; }
+.settlement-card summary { grid-template-columns: auto minmax(0,1fr) minmax(0,auto) 10px; padding: 12px; min-height: 54px; list-style: none; cursor: pointer; border-radius: inherit; }
+.settlement-card summary::-webkit-details-marker { display: none; }
+.settlement-card summary i { width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.settlement-card[open] summary i { transform: rotate(225deg); }
+.settlement-person, .settlement-card strong, .settlement-card li>b { min-width: 0; overflow-wrap: anywhere; }
+.settlement-person small { display: block; color: var(--muted); font-size: .78rem; }
+.settlement-card strong, .settlement-card li>b { text-align: end; font-variant-numeric: tabular-nums; }
+.settlement-card ul { list-style: none; margin: 0 12px; padding: 0; border-top: 1px solid var(--line); }
+.settlement-card li { grid-template-columns: auto minmax(0,1fr) minmax(0,auto); padding: 10px 0; }
+.settlement-card li + li { border-top: 1px dashed var(--line); }
+.settlement-card li button { grid-column: 2 / -1; justify-self: start; min-height: 44px; }
+@media print { .settlement-card { break-inside: avoid; box-shadow: none; } }
+
+
+.report-section-title { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 10px; }
+.report-section-title small { color:var(--muted); }
+.settlement-single { display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr) minmax(0,auto); gap:8px; padding:12px; }
+.settlement-single button { grid-column:2/-1; justify-self:start; min-height:44px; }

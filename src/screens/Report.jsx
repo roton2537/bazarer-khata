@@ -13,11 +13,9 @@ export default function Report() {
   const s = useStore(); const g = s.group; const rep = s.data.report; const toast = useToast();
   const finalized = rep.status === 'finalized';
   const today = todayDhaka();
-  const canPay = !finalized && s.month <= monthOf(today) && !!s.me;
   const [selectedDate, setSelectedDate] = useState(s.month === monthOf(today) ? today : s.month);
   const [ask, confirmNode] = useConfirm();
   const [busy, run] = useAction();
-  const reload = () => s.reloadGroup();
   useEffect(() => {
     const expanded = new Set();
     const prepare = () => {
@@ -44,9 +42,6 @@ export default function Report() {
     try { if (navigator.share) await navigator.share({ title: g.name, text }); else { await navigator.clipboard.writeText(text); toast(t("সারাংশ কপি হয়েছে।")); } }
     catch (e) { if (e?.name !== 'AbortError') toast(t("শেয়ার করা যায়নি।"), true); }
   };
-  const meta = (id) => s.data.paymentMeta?.[id] || {};
-
-  const payAct = (fn, id, msg) => run(async () => { await rpc(fn, { p_id: id }); await reload(); }, msg);
   const pendingCorr = s.data.corrections.filter((c) => c.status === 'pending');
   const doneCorr = s.data.corrections.filter((c) => c.status !== 'pending');
 
@@ -75,8 +70,6 @@ export default function Report() {
           {[...pendingCorr, ...doneCorr].map((c) => <CorrectionCard key={c.id} c={c} g={g} />)}
         </div>
       ) : null}
-
-      {finalized && rep.pending_payments > 0 ? <div className="banner" style={{ marginTop: 16 }}>এই মাস চূড়ান্ত হওয়ার সময় {rep.pending_payments}টি পরিশোধ নিশ্চিত হয়নি। সেগুলো হিসাবে ধরা হয়নি।</div> : null}
 
       {((s.isAdmin && !finalized) || s.data.closures.length > 0) && <section className="section card stack">
         {s.isAdmin && !finalized && <form className="stack" onSubmit={e => {e.preventDefault(); closeDate();}}>

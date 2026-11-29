@@ -8,7 +8,7 @@ const english = {
 'আপনি বাজার করেছেন':'Your purchases',
 'আপনার দেনা–পাওনা':'Your payments', 'পুরো হিসাব দেখুন':'View full report', 'এই মাসে আপনার কোনো বাকি নেই।':'You have no outstanding payments this month.',
 'যাঁকে দেবেন':'Pay to', 'যাঁর কাছ থেকে পাবেন':'Receive from', 'সদস্যদের হিসাব':'Member accounts',
-'বাকি পরিশোধ':'Left to settle', 'পরিশোধের সংখ্যা':'Transfers', 'সদস্যের বাজার ও ভাগ':'Member spending and shares', 'প্রাপক':'Recipient', 'যিনি দেবেন':'Payer',
+'বাকি পরিশোধ':'Left to settle', 'পরিশোধের সংখ্যা':'Transfers', 'সদস্যের বাজার ও ভাগ':'Member spending and shares', 'পার্থক্য':'Difference', 'প্রাপক':'Recipient', 'যিনি দেবেন':'Payer',
 'চ্যাট':'Chat',
 "অনুমোদন পাওয়া যায়নি। কোডের মেয়াদ শেষ হলে আবার কোড নিন।":"No approval yet. If the code expired, request a code again.",
 "পুরোনো সদস্যের খাতা ফেরত নিন":"Recover an existing ledger",

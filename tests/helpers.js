@@ -10,7 +10,7 @@ const MIGRATION = readFileSync(join(here, '../supabase/migrations/0001_bazar_kha
 export async function newDb(latest = false) {
   const db = new PGlite();
   await db.exec(`
-    create role anon nologin; create role authenticated nologin;
+    create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
     grant usage on schema public to anon, authenticated;
     create schema auth;
     create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}');

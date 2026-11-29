@@ -55,3 +55,14 @@ test('public SECURITY DEFINER functions pin their search_path', async () => {
   const missing = rows.filter((row) => !row.config.split(',').some((item) => item.startsWith('search_path=')));
   assert.deepEqual(missing.map((row) => row.proname), [], 'SECURITY DEFINER functions without pinned search_path');
 });
+
+
+test('settlement view separates confirmed balances from pending payment confirmations', () => {
+  const report = readFileSync(join(root, 'src/screens/Report.jsx'), 'utf8');
+  assert.match(report, /const myOwe = .*rep\.settlements/);
+  assert.match(report, /const myReceive = .*rep\.settlements/);
+  assert.match(report, /const pendingSent = .*status === 'pending'/);
+  assert.match(report, /const pendingReceived = .*status === 'pending'/);
+  assert.match(report, /p_note: note\.trim\(\) \|\| null/);
+  assert.match(report, /meta\(p\.id\)\.note/);
+});

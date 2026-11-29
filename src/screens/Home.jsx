@@ -2,7 +2,7 @@ import { t } from '../lib/language.js';
 import React from 'react';
 import { useStore } from '../store.jsx';
 import { Header, Avatar, Empty } from './parts.jsx';
-import { fmtMoney, dayLabel, todayDhaka, monthOf } from '../lib/format.js';
+import { fmtMoney, dayLabel, todayDhaka, monthOf, toBnDigits } from '../lib/format.js';
 import { go } from '../App.jsx';
 import { rpc } from '../lib/supabase.js';
 import { Btn, useAction } from '../ui.jsx';
@@ -64,7 +64,7 @@ export default function Home() {
           return <div className="khai-spender" key={m.id}>
             <div className="khai-spender-row">
               <span className="grow"><b>{m.name}</b>{m.id === s.me?.id ? <span className="small muted">{t(" (আমি)")}</span> : null}</span>
-              <span className="small muted">{fmtMoney(m.purchased, g)}{t(" · ভাগ ")}{fmtMoney(m.share, g)}</span>
+              <span className="small muted">{fmtMoney(m.purchased, g)} · {toBnDigits(percent)}%</span>
             </div>
             <div className="khai-bar" role="meter" aria-label={m.name + t(" এর বাজার")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{width:percent + '%'}} /></div>
           </div>;

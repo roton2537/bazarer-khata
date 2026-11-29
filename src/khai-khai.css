@@ -281,3 +281,16 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .khai-trend-chart { gap:12px; }
   .khai-trend-track { height:112px; }
 }
+
+/* Monthly budget — responsive summary and progress */
+.khai-budget-card,.khai-budget-settings { min-width:0; }
+.khai-budget-numbers,.khai-budget-foot { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.khai-budget-numbers strong { font-size:clamp(20px,5vw,26px); overflow-wrap:anywhere; }
+.khai-budget-track { height:12px; margin:12px 0 8px; border-radius:999px; overflow:hidden; background:#f0e8d6; }
+.khai-budget-track i { display:block; height:100%; background:#1d7a44; border-radius:inherit; transition:width .2s; }
+.khai-budget-track i.over { background:#b3261e; }
+.khai-budget-over { color:#b3261e; }
+.khai-budget-warning { margin:10px 0 0; color:#8a5a00; font-weight:700; }
+.khai-budget-settings { margin-top:14px; }
+.khai-budget-settings input { width:100%; min-width:0; }
+@media (min-width:1000px) { .khai-budget-settings { grid-column:1 / -1; } }

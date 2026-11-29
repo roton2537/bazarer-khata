@@ -65,7 +65,6 @@ const english = {
 'নোট (ঐচ্ছিক)':'Note (optional)',
 'নোট':'Note',
 'যেমন: বিকাশে পাঠানো হয়েছে':'e.g. Sent via mobile banking',
-
   ,'দেনা-পাওনা ও পরিশোধ':'Settlements & payments'
   ,'হিসাব':'Settlements'
   ,'এই মাসে মোট বাকি':'Total outstanding this month'

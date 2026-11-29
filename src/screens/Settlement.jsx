@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { t, language } from '../lib/language.js';
+import { t } from '../lib/language.js';
 import { useStore } from '../store.jsx';
 import { Header, Empty } from './parts.jsx';
 import { fmtMoney, dayLabel, todayDhaka, monthOf, monthLabel, toBnDigits } from '../lib/format.js';

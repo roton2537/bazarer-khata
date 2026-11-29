@@ -1,7 +1,7 @@
 import { t } from '../lib/language.js';
 import React from 'react';
 import { useStore } from '../store.jsx';
-import { Header, Avatar, Empty } from './parts.jsx';
+import { Header, Avatar, Empty, Balance } from './parts.jsx';
 import { fmtMoney, dayLabel, todayDhaka, monthOf, toBnDigits } from '../lib/format.js';
 import { go } from '../App.jsx';
 import { rpc } from '../lib/supabase.js';
@@ -18,6 +18,7 @@ export default function Home() {
   const [busy, run] = useAction();
   const nameOf = id => s.data.members.find(m => m.id === id)?.display_name || '';
   const recent = s.data.purchases.slice(0, 4);
+  const memberBalances = [...(rep.members || [])].sort((a, b) => Number(a.balance || 0) - Number(b.balance || 0));
   const remind = p => run(async () => { await rpc('remind_payment', { p_id: p.id }); await s.reloadGroup(); }, `${p.to_name}-কে মনে করানো হয়েছে।`);
   const confirm = id => run(async () => { await rpc('confirm_payment', { p_id: id }); await s.reloadGroup(); }, t("নিশ্চিত করা হয়েছে।"));
 
@@ -69,6 +70,20 @@ export default function Home() {
             <div className="khai-bar" role="meter" aria-label={m.name + t(" এর বাজার")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{width:percent + '%'}} /></div>
           </div>;
         })}
+      </section>
+
+      <section className="card khai-card" aria-label={t("সদস্যভিত্তিক দেনা-পাওনা")}>
+        <div className="khai-section-head"><h2>{t("সদস্যভিত্তিক দেনা-পাওনা")}</h2><a href="#/report">{t("বিস্তারিত রিপোর্ট")}</a></div>
+        {memberBalances.length === 0 ? <Empty icon="users" title={t("সদস্যের হিসাব পাওয়া যায়নি")} /> : memberBalances.map(m => (
+          <div className="khai-member-balance" key={m.id}>
+            <Avatar name={m.name} id={m.id} sm />
+            <div className="grow khai-member-info">
+              <b>{m.name}{m.id === s.me?.id ? <span className="small muted">{t(" (আমি)")}</span> : null}</b>
+              <span className="small muted">{t("ভাগ")} {fmtMoney(m.share ?? 0, g)} · {t("বাজার")} {fmtMoney(m.purchased ?? 0, g)}</span>
+            </div>
+            <div className="khai-member-net"><Balance value={Number(m.balance ?? 0)} g={g} /></div>
+          </div>
+        ))}
       </section>
 
       <section className="card khai-card" aria-label={t("সাম্প্রতিক বাজার")}>

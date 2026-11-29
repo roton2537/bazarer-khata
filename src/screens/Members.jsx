@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { rpc, supabase } from '../lib/supabase.js';
 import { useStore } from '../store.jsx';
 import { Btn, Field, Sheet, Tag, useAction, useConfirm, useToast } from '../ui.jsx';
-import { dateLabel, dayLabel, todayDhaka, monthOf, toBnDigits } from '../lib/format.js';
+import { dateLabel, dayLabel, todayDhaka, monthOf, toBnDigits, fmtMoney, parseMoney, minorToInput } from '../lib/format.js';
 import { enablePush, disablePush, devicePushEnabled, pushSupported } from '../lib/push.js';
 import { go } from '../App.jsx';
 import { Avatar, Header, LanguagePicker } from './parts.jsx';
@@ -85,6 +85,7 @@ export default function Members({ view = 'members' }) {
 
       {view === 'settings' && <>
       <div className="card settings-language"><h2>{t('ভাষা')}</h2><LanguagePicker /></div>
+      <MonthlyBudgetSettings />
 
       {s.isActive ? (
         <div className="card">
@@ -236,5 +237,48 @@ function AdminInvite({group}) {
           <Btn className="small ghost" busy={busy} onClick={() => cancel(row)}>{t("লিংক বাতিল")}</Btn>
         </div></div>;
     })}{confirmNode}
+  </section>;
+}
+
+
+function MonthlyBudgetSettings() {
+  const s = useStore(); const g = s.group; const toast = useToast();
+  const month = monthOf(todayDhaka());
+  const [amount, setAmount] = useState('');
+  const [saved, setSaved] = useState(null);
+  const [busy, run] = useAction();
+  useEffect(() => {
+    let active = true;
+    supabase.from('monthly_budgets').select('amount').eq('group_id', s.gid).eq('month', month).maybeSingle()
+      .then(({data,error}) => {
+        if (error) throw error;
+        if (active) { setSaved(data ? Number(data.amount) : null); setAmount(data ? minorToInput(Number(data.amount), g.currency_decimals) : ''); }
+      }).catch(() => { if (active) { setSaved(null); setAmount(''); } });
+    return () => { active = false; };
+  }, [s.gid, month, g.currency_decimals]);
+  const save = e => {
+    e.preventDefault();
+    const value = parseMoney(amount, g.currency_decimals);
+    if (!value || value <= 0) return toast(t("বাজেট শূন্যের বেশি হতে হবে।"), true);
+    run(async () => {
+      await rpc('set_month_budget', {p_group:s.gid,p_month:month,p_amount:value});
+      setSaved(value); setAmount(minorToInput(value,g.currency_decimals));
+      await s.reloadGroup();
+    }, t("মাসিক বাজেট সংরক্ষিত হয়েছে।"));
+  };
+  const remove = () => run(async () => {
+    await rpc('set_month_budget', {p_group:s.gid,p_month:month,p_amount:null});
+    setSaved(null); setAmount('');
+    await s.reloadGroup();
+  }, t("মাসিক বাজেট সরানো হয়েছে।"));
+  return <section className="card khai-budget-settings">
+    <h2>{t("মাসিক বাজেট")}</h2>
+    <p className="small muted">{t("চলতি মাসের জন্য মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে।")}</p>
+    {saved != null && <p className="small">{t("বর্তমান বাজেট")}: <b>{fmtMoney(saved,g)}</b></p>}
+    {s.isAdmin ? <form className="stack" onSubmit={save}>
+      <Field label={t("বাজেটের পরিমাণ")}><input type="text" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder={g.currency_code} required /></Field>
+      <div className="btn-row"><Btn busy={busy} type="submit">{t("বাজেট সংরক্ষণ")}</Btn>
+        {saved != null && <button type="button" className="btn secondary" disabled={busy} onClick={remove}>{t("বাজেট সরান")}</button>}</div>
+    </form> : <p className="small muted">{t("শুধু অ্যাডমিন বাজেট পরিবর্তন করতে পারবেন।")}</p>}
   </section>;
 }

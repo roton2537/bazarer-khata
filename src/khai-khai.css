@@ -247,14 +247,14 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 
 /* Dashboard: member-by-member net balance stays readable at every viewport. */
 .khai-member-balance {
-  display:flex; align-items:center; gap:10px; min-width:0;
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-width:0;
   padding:11px 0; border-bottom:1px solid #f0e8d6;
 }
 .khai-member-balance:last-child { border-bottom:0; }
 .khai-member-info { display:flex; flex-direction:column; gap:2px; }
 .khai-member-info > b { overflow-wrap:anywhere; }
 .khai-member-info > span { font-size:12px; overflow-wrap:anywhere; }
-.khai-member-net { flex:none; max-width:42%; text-align:right; font-size:14px; font-weight:800; overflow-wrap:anywhere; }
+.khai-member-net { flex:0 1 auto; max-width:42%; margin-left:auto; text-align:right; font-size:14px; font-weight:800; overflow-wrap:anywhere; }
 @media screen and (min-width:1000px) {
   .khai-member-balance { gap:12px; padding:13px 0; }
   .khai-member-net { max-width:46%; }

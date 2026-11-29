@@ -259,3 +259,25 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .khai-member-balance { gap:12px; padding:13px 0; }
   .khai-member-net { max-width:46%; }
 }
+
+
+/* Six-month spending trend: fluid columns stay readable on narrow phones. */
+.khai-trend-summary { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:8px 14px; padding:2px 0 14px; }
+.khai-trend-summary > div { display:grid; gap:2px; min-width:0; }
+.khai-trend-summary strong { font-size:clamp(19px,5vw,25px); line-height:1.25; overflow-wrap:anywhere; }
+.khai-trend-up { color:#a33a26; font-weight:700; }
+.khai-trend-down { color:#176b3b; font-weight:700; }
+.khai-trend-chart { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(5px,2vw,12px); align-items:end; min-width:0; padding-top:4px; }
+.khai-trend-column { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; min-width:0; gap:7px; text-align:center; }
+.khai-trend-track { display:flex; align-items:flex-end; justify-content:center; height:96px; min-width:0; overflow:hidden; border-radius:9px 9px 4px 4px; background:#f3f0e8; }
+.khai-trend-track i { display:block; width:min(70%,30px); min-height:0; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg,#2b8b55,#145a37); transition:height .25s ease; }
+.khai-trend-column span { color:var(--muted); font-size:clamp(9px,2.6vw,11px); line-height:1.25; overflow-wrap:anywhere; }
+@media (max-width:375px) {
+  .khai-trend-chart { gap:4px; }
+  .khai-trend-track { height:78px; }
+  .khai-trend-column span { font-size:9px; }
+}
+@media (min-width:1000px) {
+  .khai-trend-chart { gap:12px; }
+  .khai-trend-track { height:112px; }
+}

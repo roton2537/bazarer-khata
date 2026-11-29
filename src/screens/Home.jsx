@@ -2,7 +2,7 @@ import { t } from '../lib/language.js';
 import React from 'react';
 import { useStore } from '../store.jsx';
 import { Header, Avatar, Empty, Balance } from './parts.jsx';
-import { fmtMoney, dayLabel, todayDhaka, monthOf, toBnDigits } from '../lib/format.js';
+import { fmtMoney, dayLabel, todayDhaka, monthOf, addMonths, toBnDigits, monthLabel } from '../lib/format.js';
 import { go } from '../App.jsx';
 import { rpc } from '../lib/supabase.js';
 import { Btn, useAction } from '../ui.jsx';
@@ -19,6 +19,31 @@ export default function Home() {
   const nameOf = id => s.data.members.find(m => m.id === id)?.display_name || '';
   const recent = s.data.purchases.slice(0, 4);
   const memberBalances = [...(rep.members || [])].sort((a, b) => Number(a.balance || 0) - Number(b.balance || 0));
+  const [monthlyTrend, setMonthlyTrend] = React.useState([]);
+  React.useEffect(() => {
+    let active = true;
+    const currentMonth = monthOf(todayDhaka());
+    const months = Array.from({ length: 6 }, (_, index) => addMonths(currentMonth, index - 5));
+    if (!months.length) {
+      setMonthlyTrend([]);
+      return () => { active = false; };
+    }
+    Promise.all(months.map(async month => {
+      const report = await rpc('month_report', { p_group: s.gid, p_month: month });
+      return { month, total: Math.max(0, Number(report?.total) || 0) };
+    })).then(rows => {
+      if (active) setMonthlyTrend(rows);
+    }).catch(() => {
+      if (active) setMonthlyTrend([]);
+    });
+    return () => { active = false; };
+  }, [s.gid]);
+  const trendMax = Math.max(1, ...monthlyTrend.map(row => row.total));
+  const latestTrend = monthlyTrend[monthlyTrend.length - 1];
+  const previousTrend = monthlyTrend[monthlyTrend.length - 2];
+  const trendChange = previousTrend?.total > 0
+    ? Math.round(((latestTrend.total - previousTrend.total) / previousTrend.total) * 100)
+    : null;
   const remind = p => run(async () => { await rpc('remind_payment', { p_id: p.id }); await s.reloadGroup(); }, `${p.to_name}-কে মনে করানো হয়েছে।`);
   const confirm = id => run(async () => { await rpc('confirm_payment', { p_id: id }); await s.reloadGroup(); }, t("নিশ্চিত করা হয়েছে।"));
 
@@ -44,6 +69,30 @@ export default function Home() {
             <strong className="v">{balance == null ? '—' : balance === 0 ? t("মিটেছে ✓") : fmtMoney(Math.abs(balance), g)}</strong>
           </div>
         </div>
+      </section>
+
+      <section className="card khai-card" aria-label={t("মাসভিত্তিক বাজারের তুলনা")}>
+        <div className="khai-section-head">
+          <h2>{t("মাসভিত্তিক বাজারের তুলনা")}</h2>
+          <span className="small muted">{t("শেষ ৬ মাস")}</span>
+        </div>
+        {monthlyTrend.length === 0 ? <Empty title={t("এখনও মাসভিত্তিক হিসাব নেই")} /> : <>
+          <div className="khai-trend-summary">
+            <div><span className="small muted">{t("সর্বশেষ মাসের বাজার")}</span><strong>{fmtMoney(latestTrend.total, g)}</strong></div>
+            <span className={trendChange == null ? "small muted" : trendChange > 0 ? "small khai-trend-up" : trendChange < 0 ? "small khai-trend-down" : "small muted"}>
+              {trendChange == null ? t("আগের মাসের তথ্য নেই") : `${trendChange > 0 ? "+" : ""}${toBnDigits(trendChange)}% ${t("আগের মাসের তুলনায়")}`}
+            </span>
+          </div>
+          <div className="khai-trend-chart" role="img" aria-label={t("মাসভিত্তিক বাজারের তুলনা")}>
+            {monthlyTrend.map(row => {
+              const height = row.total > 0 ? Math.max(5, Math.round(row.total / trendMax * 100)) : 0;
+              return <div className="khai-trend-column" key={row.month} title={`${monthLabel(row.month)}: ${fmtMoney(row.total, g)}`}>
+                <div className="khai-trend-track"><i style={{ height: height + "%" }} /></div>
+                <span>{monthLabel(row.month)}</span>
+              </div>;
+            })}
+          </div>
+        </>}
       </section>
 
       {s.isActive && rep.status !== 'finalized' && s.month === monthOf(todayDhaka()) && <div className="home-actions" aria-label={t("খাতার কাজ")}><a className="btn" href="#/add">{t("+ বাজার লিখুন")}</a></div>}

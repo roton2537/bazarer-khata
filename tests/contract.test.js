@@ -57,12 +57,27 @@ test('public SECURITY DEFINER functions pin their search_path', async () => {
 });
 
 
-test('settlement view separates confirmed balances from pending payment confirmations', () => {
+test('settlement and payment workflows live in a dedicated navigation tab', () => {
+  const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+  const settlement = readFileSync(join(root, 'src/screens/Settlement.jsx'), 'utf8');
   const report = readFileSync(join(root, 'src/screens/Report.jsx'), 'utf8');
-  assert.match(report, /const myOwe = .*rep\.settlements/);
-  assert.match(report, /const myReceive = .*rep\.settlements/);
-  assert.match(report, /const pendingSent = .*status === 'pending'/);
-  assert.match(report, /const pendingReceived = .*status === 'pending'/);
+  assert.match(app, /import Settlement from '\.\/screens\/Settlement\.jsx'/);
+  assert.match(app, /'\/settlement', 'wallet'/);
+  assert.match(app, /r === '\/settlement'\) body = <Settlement \/>/);
+  assert.match(settlement, /const myOwe = .*settlements/);
+  assert.match(settlement, /const pendingIncoming = .*status === 'pending'/);
+  assert.match(settlement, /const pendingOutgoing = .*status === 'pending'/);
+  assert.match(settlement, /p_note|PaySheet/);
+  assert.match(settlement, /setFilter/);
+  assert.doesNotMatch(report, /পেমেন্ট হিস্ট্রি|পরিশোধের তালিকা/);
+});
+
+test('payment notes and pending confirmation remain visible in settlement history', () => {
+  const settlement = readFileSync(join(root, 'src/screens/Settlement.jsx'), 'utf8');
+  const report = readFileSync(join(root, 'src/screens/Report.jsx'), 'utf8');
   assert.match(report, /p_note: note\.trim\(\) \|\| null/);
-  assert.match(report, /meta\(p\.id\)\.note/);
+  assert.match(settlement, /meta\(p\.id\)\.note/);
+  assert.match(settlement, /confirm_payment/);
+  assert.match(settlement, /reject_payment/);
+  assert.match(settlement, /remind_payment/);
 });

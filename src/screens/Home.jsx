@@ -52,6 +52,19 @@ export default function Home() {
   const trendChange = previousTrend?.total > 0
     ? Math.round(((latestTrend.total - previousTrend.total) / previousTrend.total) * 100)
     : null;
+  const today = todayDhaka();
+  const currentMonth = s.month === monthOf(today);
+  const daysInSelectedMonth = new Date(Number(s.month.slice(0, 4)), Number(s.month.slice(5, 7)), 0).getDate();
+  const elapsedDays = currentMonth ? Number(today.slice(8, 10)) : daysInSelectedMonth;
+  const dailyTotals = s.data.purchases.reduce((map, purchase) => {
+    map[purchase.bazar_date] = (map[purchase.bazar_date] || 0) + Number(purchase.amount || 0);
+    return map;
+  }, {});
+  const dailyEntries = Object.entries(dailyTotals).sort(([a], [b]) => a.localeCompare(b));
+  const averageDailySpend = elapsedDays > 0 ? Math.round(Number(rep.total || 0) / elapsedDays) : 0;
+  const todaySpend = currentMonth ? dailyTotals[today] || 0 : 0;
+  const peakDay = dailyEntries.reduce((best, entry) => !best || entry[1] > best[1] ? entry : best, null);
+  const unusuallyHighToday = currentMonth && averageDailySpend > 0 && todaySpend >= averageDailySpend * 1.5;
   const remind = p => run(async () => { await rpc('remind_payment', { p_id: p.id }); await s.reloadGroup(); }, `${p.to_name}-কে মনে করানো হয়েছে।`);
   const confirm = id => run(async () => { await rpc('confirm_payment', { p_id: id }); await s.reloadGroup(); }, t("নিশ্চিত করা হয়েছে।"));
 
@@ -88,6 +101,32 @@ export default function Home() {
         <div className="khai-budget-foot"><span className="small">{rep.total > monthlyBudget.amount ? t("বাজেট অতিক্রম") : t("অবশিষ্ট বাজেট")} {fmtMoney(Math.abs(monthlyBudget.amount - rep.total), g)}</span><b className={rep.total > monthlyBudget.amount ? "khai-budget-over" : ""}>{toBnDigits(Math.round(rep.total / monthlyBudget.amount * 100))}%</b></div>
         {rep.total >= monthlyBudget.amount * 0.8 && <p className="small khai-budget-warning">{rep.total > monthlyBudget.amount ? t("মাসিক বাজেট অতিক্রম হয়েছে।") : t("সতর্কতা: বাজেটের ৮০% ব্যবহার হয়েছে।")}</p>}
       </section>}
+
+      <section className="card khai-card khai-insights-card" aria-label={t("দৈনিক খরচের বিশ্লেষণ")}>
+        <div className="khai-section-head">
+          <h2>{t("স্মার্ট খরচের বিশ্লেষণ")}</h2>
+          <span className="small muted">{t("দৈনিক হিসাব")}</span>
+        </div>
+        <div className="khai-insight-grid">
+          <div className="khai-insight-stat">
+            <span className="small muted">{currentMonth ? t("আজকের খরচ") : t("মাসের দৈনিক গড়")}</span>
+            <strong>{fmtMoney(currentMonth ? todaySpend : averageDailySpend, g)}</strong>
+          </div>
+          <div className="khai-insight-stat">
+            <span className="small muted">{t("দৈনিক গড় খরচ")}</span>
+            <strong>{fmtMoney(averageDailySpend, g)}</strong>
+          </div>
+          <div className="khai-insight-stat">
+            <span className="small muted">{t("সবচেয়ে বেশি খরচের দিন")}</span>
+            <strong>{peakDay ? dayLabel(peakDay[0]) : "—"}</strong>
+            {peakDay && <span className="small muted">{fmtMoney(peakDay[1], g)}</span>}
+          </div>
+        </div>
+        {unusuallyHighToday && <p className="khai-insight-alert" role="status">
+          <b>{t("আজ খরচ বেশি হয়েছে")}</b> — {t("আজকের খরচ দৈনিক গড়ের অন্তত ১.৫ গুণ।")}
+        </p>}
+        {dailyEntries.length === 0 && <p className="small muted">{t("এই মাসে দৈনিক খরচের তথ্য নেই।")}</p>}
+      </section>
 
       <section className="card khai-card" aria-label={t("মাসভিত্তিক বাজারের তুলনা")}>
         <div className="khai-section-head">

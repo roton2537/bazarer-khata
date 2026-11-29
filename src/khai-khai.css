@@ -294,3 +294,15 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 .khai-budget-settings { margin-top:14px; }
 .khai-budget-settings input { width:100%; min-width:0; }
 @media (min-width:1000px) { .khai-budget-settings { grid-column:1 / -1; } }
+
+/* Daily spending insights — fluid grid for narrow phones and desktop */
+.khai-insights-card { min-width:0; }
+.khai-insight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.khai-insight-stat { min-width:0; padding:12px; border:1px solid #eee5d3; border-radius:14px; background:#fffdf8; }
+.khai-insight-stat .small { display:block; line-height:1.45; }
+.khai-insight-stat strong { display:block; margin-top:6px; font-size:clamp(14px,3.8vw,19px); overflow-wrap:anywhere; }
+.khai-insight-alert { margin:12px 0 0; padding:11px 12px; border-radius:12px; background:#fff3df; color:#855400; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+@media (max-width:420px) {
+  .khai-insight-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .khai-insight-stat:last-child { grid-column:1 / -1; }
+}

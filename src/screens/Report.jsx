@@ -14,6 +14,10 @@ export default function Report() {
   const s = useStore(); const g = s.group; const rep = s.data.report; const toast = useToast();
   const finalized = rep.status === 'finalized';
   const outstanding = (rep.settlements || []).reduce((sum, settlement) => sum + settlement.amount, 0);
+  const myOwe = (rep.settlements || []).filter((x) => x.from === s.me?.id).reduce((sum, x) => sum + x.amount, 0);
+  const myReceive = (rep.settlements || []).filter((x) => x.to === s.me?.id).reduce((sum, x) => sum + x.amount, 0);
+  const pendingSent = (rep.payments || []).filter((p) => p.status === 'pending' && p.from === s.me?.id).reduce((sum, p) => sum + p.amount, 0);
+  const pendingReceived = (rep.payments || []).filter((p) => p.status === 'pending' && p.to === s.me?.id).reduce((sum, p) => sum + p.amount, 0);
   const today = todayDhaka();
   const canPay = !finalized && s.month <= monthOf(today) && !!s.me;
   const [paySheet, setPaySheet] = useState(null);
@@ -75,6 +79,17 @@ export default function Report() {
         </div>
       </div>
 
+      {meId && <section className="section card settlement-personal" aria-label={t("আমার হিসাব")}>
+        <h2>{t("আমার হিসাব")}</h2>
+        <div className="settlement-personal-grid">
+          <div><span>{t("আমাকে দিতে হবে")}</span><strong>{fmtMoney(myOwe, g)}</strong></div>
+          <div><span>{t("আমি পাব")}</span><strong>{fmtMoney(myReceive, g)}</strong></div>
+          <div><span>{t("আমার পাঠানো অপেক্ষায়")}</span><strong>{fmtMoney(pendingSent, g)}</strong></div>
+          <div><span>{t("আমার কাছে অপেক্ষায়")}</span><strong>{fmtMoney(pendingReceived, g)}</strong></div>
+        </div>
+        <p className="small muted">{t("অপেক্ষমাণ পরিশোধ প্রাপক নিশ্চিত না করা পর্যন্ত বাকি হিসাব থেকে কমবে না।")}</p>
+      </section>}
+
       <div className="section">
         <div className="report-section-title"><h2>{t("কে কাকে কত দেবেন")}</h2>
           {rep.settlements.length > 0 && <small>{t("পরিশোধের সংখ্যা")} · {toBnDigits(rep.settlements.length)}</small>}
@@ -99,7 +114,7 @@ export default function Report() {
               return (
                 <div className="item" key={p.id}>
                   <div className="row between" style={{ alignItems: 'flex-start' }}>
-                    <div className="grow break"><b>{p.from_name}</b> → <b>{p.to_name}</b>{meta(p.id).kind === 'adjustment' ? <> <Tag kind="amber">{t("সমন্বয়")}</Tag></> : null}{meta(p.id).kind === 'adjustment' ? <div className="small">{meta(p.id).note}</div> : null}<div className="small muted">{dayLabel(new Date(p.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }))}</div></div>
+                    <div className="grow break"><b>{p.from_name}</b> → <b>{p.to_name}</b>{meta(p.id).kind === 'adjustment' ? <> <Tag kind="amber">{t("সমন্বয়")}</Tag></> : null}{meta(p.id).note && meta(p.id).kind !== 'adjustment' ? <div className="small muted">{t("নোট")}: {meta(p.id).note}</div> : null}{meta(p.id).kind === 'adjustment' ? <div className="small">{meta(p.id).note}</div> : null}<div className="small muted">{dayLabel(new Date(p.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }))}</div></div>
                     <div style={{ textAlign: 'right' }}><div className="amt">{fmtMoney(p.amount, g)}</div><Tag kind={kind}>{t(label)}</Tag></div>
                   </div>
                   {p.status === 'pending' && p.to === meId && !finalized ? (
@@ -172,6 +187,7 @@ export function PaySheet({ init, onClose }) {
   const others = s.data.members.filter((m) => m.id !== s.me.id && m.user_id);
   const [to, setTo] = useState(init.to || others[0]?.id || '');
   const [amt, setAmt] = useState(init.amount ? minorToInput(init.amount, dec) : '');
+  const [note, setNote] = useState('');
   const [busy, run] = useAction(); const toast = useToast();
   const token = useMemo(() => newToken(), []);
   const submit = (e) => {
@@ -180,7 +196,7 @@ export function PaySheet({ init, onClose }) {
     if (!to) return toast(t("কাকে দিয়েছেন বেছে নিন।"), true);
     if (!a || a <= 0) return toast(t("পরিশোধের টাকা লিখুন।"), true);
     run(async () => {
-      await rpc('add_payment', { p_group: s.gid, p_token: token, p_month: s.month, p_to: to, p_amount: a, p_note: null });
+      await rpc('add_payment', { p_group: s.gid, p_token: token, p_month: s.month, p_to: to, p_amount: a, p_note: note.trim() || null });
       toast(t("পরিশোধ লেখা হয়েছে। প্রাপক নিশ্চিত করলে হিসাবে যোগ হবে।"));
       await s.reloadGroup();
       onClose();
@@ -192,6 +208,7 @@ export function PaySheet({ init, onClose }) {
         <div className={`banner ${s.month < monthOf(todayDhaka()) ? '' : 'green'}`}>এই পরিশোধ <b>{monthLabel(s.month)}</b>-এর হিসাবে যাবে।{s.month < monthOf(todayDhaka()) ? ' (আগের মাস। মাস বদলাতে উপরের তীর ব্যবহার করুন।)' : ''}</div>
         <Field label={t("কাকে দিয়েছেন")}><select value={to} onChange={(e) => setTo(e.target.value)}>{others.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}</select></Field>
         <Field label={language()==='en' ? 'Amount ('+g.currency_code+')' : `কত ${g.currency_name}`}><input type="text" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} autoFocus /></Field>
+        <Field label={t("নোট (ঐচ্ছিক)")}><input type="text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("যেমন: বিকাশে পাঠানো হয়েছে")} /></Field>
         <p className="small muted">{t("প্রাপকের কাছে নিশ্চিত করার অনুরোধ যাবে। তিনি নিশ্চিত করার পরই আপনার বাকি কমবে।")}</p>
         <div className="btn-row"><button type="button" className="btn secondary" onClick={onClose}>{t("থাক")}</button><Btn busy={busy} type="submit">{t("লিখে রাখুন")}</Btn></div>
       </form>

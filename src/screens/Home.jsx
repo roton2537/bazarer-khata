@@ -1,6 +1,5 @@
 import { t } from '../lib/language.js';
 import React from 'react';
-import MemberTransfers from './MemberTransfers.jsx';
 import { useStore } from '../store.jsx';
 import { Header, Avatar, Empty } from './parts.jsx';
 import { fmtMoney, dayLabel, todayDhaka, monthOf } from '../lib/format.js';
@@ -19,9 +18,6 @@ export default function Home() {
   const [busy, run] = useAction();
   const nameOf = id => s.data.members.find(m => m.id === id)?.display_name || '';
   const recent = s.data.purchases.slice(0, 4);
-  const personalTransfers = (rep.settlements || []).filter(
-    (transfer) => transfer.from === s.me?.id || transfer.to === s.me?.id
-  );
   const remind = p => run(async () => { await rpc('remind_payment', { p_id: p.id }); await s.reloadGroup(); }, `${p.to_name}-কে মনে করানো হয়েছে।`);
   const confirm = id => run(async () => { await rpc('confirm_payment', { p_id: id }); await s.reloadGroup(); }, t("নিশ্চিত করা হয়েছে।"));
 
@@ -61,11 +57,18 @@ export default function Home() {
           <button className="btn small secondary" onClick={() => go('#/report')}>{t("রিপোর্টে দেখুন")}</button></div>
       </div>)}
 
-      <section className="card khai-card personal-settlement">
-        <div className="khai-section-head"><h2>{t("আপনার দেনা–পাওনা")}</h2><a href="#/report">{t("পুরো হিসাব দেখুন")}</a></div>
-        {personalTransfers.length > 0
-          ? <MemberTransfers transfers={personalTransfers} memberId={s.me.id} group={g} />
-          : <p className="small muted">{t("এই মাসে আপনার কোনো বাকি নেই।")}</p>}
+      <section className="card khai-card" aria-label={t("কে কত বাজার করেছেন")}>
+        <div className="khai-section-head"><h2>{t("কে কত বাজার করেছেন")}</h2><span className="small muted">{t("এই মাস")}</span></div>
+        {rep.members.length === 0 ? <Empty title={t("এখনও কোনো হিসাব নেই")} /> : rep.members.map(m => {
+          const percent = rep.total > 0 ? Math.max(0, Math.min(100, Math.round(m.purchased / rep.total * 100))) : 0;
+          return <div className="khai-spender" key={m.id}>
+            <div className="khai-spender-row">
+              <span className="grow"><b>{m.name}</b>{m.id === s.me?.id ? <span className="small muted">{t(" (আমি)")}</span> : null}</span>
+              <span className="small muted">{fmtMoney(m.purchased, g)}{t(" · ভাগ ")}{fmtMoney(m.share, g)}</span>
+            </div>
+            <div className="khai-bar" role="meter" aria-label={m.name + t(" এর বাজার")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{width:percent + '%'}} /></div>
+          </div>;
+        })}
       </section>
 
       <section className="card khai-card" aria-label={t("সাম্প্রতিক বাজার")}>

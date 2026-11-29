@@ -37,7 +37,7 @@ export default function Report() {
   }, []);
   const shareSummary = async () => {
     const lines = [`${g.name} — ${monthLabel(s.month)}${finalized ? '' : t(" (খসড়া)")}`, `${t("মোট বাজার")}: ${fmtMoney(rep.total, g)}`,
-      ...(rep.settlements.length ? [t("কে কাকে কত দেবেন:"), ...rep.settlements.map((x) => `• ${x.from_name} → ${x.to_name}: ${fmtMoney(x.amount, g)}`)] : [t("সবার হিসাব মিটেছে ✓")])];
+      t("বিস্তারিত দেনা-পাওনা আলাদা হিসাব ট্যাবে দেখুন।")];
     const text = lines.join('\n');
     try { if (navigator.share) await navigator.share({ title: g.name, text }); else { await navigator.clipboard.writeText(text); toast(t("সারাংশ কপি হয়েছে।")); } }
     catch (e) { if (e?.name !== 'AbortError') toast(t("শেয়ার করা যায়নি।"), true); }

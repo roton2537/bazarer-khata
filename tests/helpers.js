@@ -52,7 +52,7 @@ export async function newDb(latest = false) {
       revoke all on function public.device_push_enabled(text) from public, anon;
       grant execute on function public.device_push_enabled(text) to authenticated;
     `);
-    await db.exec(readFileSync(join(here, '../supabase/migrations/20261129230000_foreign_key_index_maintenance.sql'), 'utf8'));
+    await db.exec(readFileSync(join(here, '../supabase/migrations/20261129202957_foreign_key_index_maintenance.sql'), 'utf8'));
   }
   return db;
 }

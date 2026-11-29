@@ -53,7 +53,38 @@ const english = {
   ,'সবচেয়ে বেশি খরচের দিন':'Highest-spending day'
   ,'আজ খরচ বেশি হয়েছে':'High spending today'
   ,'আজকের খরচ দৈনিক গড়ের অন্তত ১.৫ গুণ।':"Today's spending is at least 1.5× the daily average."
-  ,'এই মাসে দৈনিক খরচের তথ্য নেই।':'No daily spending data this month.'
+  ,'এই মাসে দৈনিক খরচের তথ্য নেই।':'No daily spending data this month.',
+
+
+'আমার হিসাব':'My settlement',
+'আমাকে দিতে হবে':'I need to pay',
+'আমি পাব':'I will receive',
+'আমার পাঠানো অপেক্ষায়':'Sent by me · pending',
+'আমার কাছে অপেক্ষায়':'Sent to me · pending',
+'অপেক্ষমাণ পরিশোধ প্রাপক নিশ্চিত না করা পর্যন্ত বাকি হিসাব থেকে কমবে না।':'Pending payments do not reduce balances until the recipient confirms.',
+'নোট (ঐচ্ছিক)':'Note (optional)',
+'নোট':'Note',
+'যেমন: বিকাশে পাঠানো হয়েছে':'e.g. Sent via mobile banking',
+  'দেনা-পাওনা ও পরিশোধ':'Settlements & payments'
+  ,'হিসাব':'Settlements'
+  ,'এই মাসে মোট বাকি':'Total outstanding this month'
+  ,'মোট বাকি':'Total outstanding'
+  ,'চলমান হিসাব':'In progress'
+  ,'পেমেন্ট হিস্ট্রি':'Payment history'
+  ,'আপনার করণীয়':'Action needed'
+  ,'আপনার কাছে নিশ্চিতের অপেক্ষায়':'Awaiting your confirmation'
+  ,'আপনার পাঠানো অপেক্ষায়':'Sent by you · pending'
+  ,'আপনি':'You'
+  ,'পেমেন্ট ফিল্টার':'Payment filter'
+  ,'সদস্য বা নোট খুঁজুন':'Search member or note'
+  ,'এই ফিল্টারে কোনো পরিশোধ নেই।':'No payments match this filter.'
+  ,'এখনও কোনো পরিশোধ লেখা হয়নি':'No payments recorded yet'
+  ,'+ পরিশোধ লিখুন':'+ Record payment'
+  ,'+ অন্য পরিশোধ লিখুন':'+ Record another payment'
+  ,'দেনা-পাওনার সারাংশ':'Settlement summary'
+  ,'প্রত্যাখ্যাত':'Rejected'
+  ,'এই মাস চূড়ান্ত হওয়ার সময় কিছু পরিশোধ নিশ্চিত হয়নি। সেগুলো হিসাবে ধরা হয়নি।':'Some payments were unconfirmed when this month was finalized. They were not included in the balance.'
+  ,'বিস্তারিত দেনা-পাওনা আলাদা হিসাব ট্যাবে দেখুন।':'See the separate Settlements tab for detailed balances and payments.'
 
 };
 export function t(value){

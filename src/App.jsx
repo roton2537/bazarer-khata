@@ -11,6 +11,7 @@ import GroupChat from './screens/GroupChat.jsx';
 import Home from './screens/Home.jsx';
 import { PurchaseList, PurchaseForm } from './screens/Purchases.jsx';
 import Report from './screens/Report.jsx';
+import Settlement from './screens/Settlement.jsx';
 import Feed from './screens/Feed.jsx';
 import { RecoverDevice } from './screens/DeviceRecovery.jsx';
 import Members from './screens/Members.jsx';
@@ -122,12 +123,13 @@ function Authed({ hash, invite }) {
 
   const pendingForMe = (s.data.report.payments || []).filter((p) => p.status === 'pending' && p.to === s.me?.id).length;
   const tabs = [
-    ['/', 'home', t("হোম")], ['/list', 'basket', t("বাজার")], ['/report', 'report', t("রিপোর্ট"), pendingForMe], ['/members', 'users', t("সদস্য")], ...(canChat ? [['/chat', 'chat', t('চ্যাট')]] : []), ['/settings', 'gear', t("সেটিংস")],
+    ['/', 'home', t("হোম")], ['/list', 'basket', t("বাজার")], ['/report', 'report', t("রিপোর্ট")], ['/settlement', 'wallet', t("হিসাব"), pendingForMe], ['/members', 'users', t("সদস্য")], ...(canChat ? [['/chat', 'chat', t('চ্যাট')]] : []), ['/settings', 'gear', t("সেটিংস")],
   ];
   let body;
   if (inChat) body = <GroupChat key={s.gid} />;
   else if (r === '/list') body = <PurchaseList />;
   else if (r === '/report') body = <Report />;
+  else if (r === '/settlement') body = <Settlement />;
   else if (r === '/feed') body = <Feed />;
   else if (r === '/members') body = <Members view="members" />;
   else if (r === '/settings') body = <Members view="settings" />;

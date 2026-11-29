@@ -53,7 +53,7 @@ const english = {
   ,'সবচেয়ে বেশি খরচের দিন':'Highest-spending day'
   ,'আজ খরচ বেশি হয়েছে':'High spending today'
   ,'আজকের খরচ দৈনিক গড়ের অন্তত ১.৫ গুণ।':"Today's spending is at least 1.5× the daily average."
-  ,'এই মাসে দৈনিক খরচের তথ্য নেই।':'No daily spending data this month.'
+  ,'এই মাসে দৈনিক খরচের তথ্য নেই।':'No daily spending data this month.',
 
 
 'আমার হিসাব':'My settlement',

@@ -85,6 +85,7 @@ const english = {
   ,'দেনা-পাওনার সারাংশ':'Settlement summary'
   ,'প্রত্যাখ্যাত':'Rejected'
   ,'এই মাস চূড়ান্ত হওয়ার সময় কিছু পরিশোধ নিশ্চিত হয়নি। সেগুলো হিসাবে ধরা হয়নি।':'Some payments were unconfirmed when this month was finalized. They were not included in the balance.'
+  ,'বিস্তারিত দেনা-পাওনা আলাদা হিসাব ট্যাবে দেখুন।':'See the separate Settlements tab for detailed balances and payments.'
 
 };
 export function t(value){

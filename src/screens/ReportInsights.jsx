@@ -85,8 +85,8 @@ export default function ReportInsights() {
       <div className="report-section-title"><h2>{t('সদস্যভিত্তিক আর্থিক রিপোর্ট')}</h2><small>{rep.status === 'finalized' ? t('চূড়ান্ত') : t('খসড়া')}</small></div>
       <div className="report-financial-grid">
         <div><span>{t('মোট বাজার')}</span><strong>{fmtMoney(rep.total, g)}</strong></div>
-        <div><span>{t('Opening balance')}</span><strong>{fmtMoney(opening, g)}</strong></div>
-        <div><span>{t('Confirmed payments')}</span><strong>{fmtMoney(confirmedSent, g)}</strong></div>
+        <div><span>{t('শুরুর ব্যালেন্স')}</span><strong>{fmtMoney(opening, g)}</strong></div>
+        <div><span>{t('নিশ্চিত পরিশোধ')}</span><strong>{fmtMoney(confirmedSent, g)}</strong></div>
         <div><span>{t('মোট বাকি')}</span><strong>{fmtMoney(totalDue, g)}</strong></div>
       </div>
       <p className="small muted">{t('বাজারের পার্থক্য ও প্রকৃত দেনা-পাওনা আলাদা। নিচের ব্যালেন্সে Opening balance এবং নিশ্চিত পরিশোধ অন্তর্ভুক্ত।')}</p>
@@ -140,7 +140,7 @@ export default function ReportInsights() {
       </div>
       {paymentRows.length ? paymentRows.map(p => <div className="report-audit-row" key={p.id}>
         <div><b>{p.from_name} → {p.to_name}</b><small>{p.created_at ? new Date(p.created_at).toLocaleString() : ''}{paymentMeta?.[p.id]?.note ? ` · ${paymentMeta[p.id].note}` : ''}</small></div>
-        <div><b>{fmtMoney(p.amount, g)}</b><small>{t(p.status)}</small></div>
+        <div><b>{fmtMoney(p.amount, g)}</b><small>{t(p.status === 'pending' ? 'অপেক্ষায়' : p.status === 'confirmed' ? 'নিশ্চিত' : p.status === 'rejected' ? 'প্রত্যাখ্যাত' : p.status === 'expired' ? 'মেয়াদ শেষ' : 'বাতিল')}</small></div>
       </div>) : <p className="muted">{t('এখনও কোনো পরিশোধ লেখা হয়নি')}</p>}
       {correctionRows.length ? correctionRows.map(c => <div className="report-audit-row" key={c.id}>
         <div><b>{t(c.kind === 'add' ? 'নতুন বাজার যোগ' : c.kind === 'edit' ? 'বাজার সংশোধন' : 'বাজার মোছা')}</b><small>{c.requested_by_name} · {c.reason || t('কারণ উল্লেখ নেই')}</small></div>
@@ -149,7 +149,7 @@ export default function ReportInsights() {
       {closures?.length ? <p className="small muted">{t('বন্ধ দিনের রিপোর্ট')}: {closures.map(c => dateLabel(c.ledger_date)).join(', ')}</p> : null}
     </section>
     <div className="btn-row noprint report-export-actions">
-      <button className="btn secondary" type="button" onClick={exportCsv}>{t('CSV / Excel Export')}</button>
+      <button className="btn secondary" type="button" onClick={exportCsv}>{t('CSV / Excel ডাউনলোড')}</button>
       <button className="btn secondary" type="button" onClick={() => window.print()}>{t('PDF / প্রিন্ট')}</button>
     </div>
   </div>;

@@ -199,3 +199,32 @@ input.big { font-size: 28px; font-weight: 700; min-height: 64px; text-align: lef
   .app.no-nav:has(.purchase-items-list) { max-width: 680px; }
   .purchase-line-card { padding: 18px; }
 }
+
+
+/* Compact single-line purchase rows; adapt columns for narrow phones */
+.purchase-items-list { gap: 7px; }
+.purchase-line-card.purchase-line-compact {
+  display: grid;
+  grid-template-columns: 24px minmax(100px, 2fr) minmax(52px, .75fr) minmax(62px, .9fr) minmax(76px, 1.15fr) 30px;
+  align-items: end;
+  gap: 6px;
+  padding: 9px 7px;
+  border-radius: 12px;
+}
+.purchase-line-compact .purchase-line-number {
+  width: 22px; height: 22px; align-self: center; border-radius: 7px; font-size: 11px;
+}
+.purchase-line-compact .field { min-width: 0; margin: 0; }
+.purchase-line-compact .field label { font-size: 10px; margin-bottom: 3px; white-space: nowrap; }
+.purchase-line-compact .field input { min-width: 0; width: 100%; height: 38px; padding: 0 7px; font-size: 13px; }
+.purchase-line-compact .purchase-remove { width: 28px; height: 34px; padding: 0; align-self: end; border-radius: 8px; font-size: 19px; }
+@media (max-width: 430px) {
+  .purchase-line-card.purchase-line-compact {
+    grid-template-columns: 18px minmax(78px, 1.6fr) minmax(42px, .65fr) minmax(48px, .8fr) minmax(62px, 1fr) 25px;
+    gap: 4px; padding: 8px 5px;
+  }
+  .purchase-line-compact .purchase-line-number { width: 18px; height: 18px; font-size: 10px; }
+  .purchase-line-compact .field label { font-size: 9px; }
+  .purchase-line-compact .field input { height: 36px; padding: 0 4px; font-size: 12px; }
+  .purchase-line-compact .purchase-remove { width: 24px; }
+}

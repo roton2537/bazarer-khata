@@ -58,7 +58,7 @@ export function PurchaseList() {
                 {open === p.id ? (
                   <div style={{ marginTop: 8 }}>
                     {p.purchase_items.length > 0 ? (
-                      <div className="kv" style={{ marginBottom: 8 }}>{p.purchase_items.map((i) => <React.Fragment key={i.id}><span className="k">{i.name}</span><span>{fmtMoney(i.amount, g)}</span></React.Fragment>)}</div>
+                      <div className="kv" style={{ marginBottom: 8 }}>{p.purchase_items.map((i) => <React.Fragment key={i.id}><span className="k">{i.name}{i.quantity != null ? <small className="muted"> · {fmtNum(i.quantity)} {i.unit}</small> : null}</span><span>{fmtMoney(i.amount, g)}</span></React.Fragment>)}</div>
                     ) : null}
                     <div className="small muted">{t("যাঁদের ভাগে:")}</div>
                     <div className="shares">{p.purchase_shares.map((x) => <React.Fragment key={x.member_id}><span>{nameOf(x.member_id)}</span><span>{fmtMoney(x.share, g)}</span></React.Fragment>)}</div>
@@ -140,7 +140,7 @@ export function PurchaseForm({ editId }) {
   const adminNameOnly = !!editing && s.isAdmin && editing.buyer_id !== s.me?.id;
   const itemsMinor = items.map(i => ({name:i.name.trim(),quantity:Number(i.quantity),unit:i.unit.trim(),amount:parseMoney(i.amount,dec),token:i.token}));
   const amount = itemsMinor.reduce((sum,i) => sum + (i.amount || 0), 0);
-  const validItems = itemsMinor.every(i => i.name && Number.isFinite(i.quantity) && i.quantity > 0 && i.unit && i.amount > 0);
+  const validItems = itemsMinor.every(i => i.name && i.amount > 0 && (adminNameOnly || (Number.isFinite(i.quantity) && i.quantity > 0 && i.unit)));
 
   useEffect(() => {
     if (!amount || amount <= 0) { setPreview([]); return undefined; }
@@ -165,11 +165,12 @@ export function PurchaseForm({ editId }) {
     e.preventDefault();
     if (!validItems) return toast(t("প্রতিটি পণ্যের নাম, পরিমাণ, একক ও মোট দাম দিন।"), true);
     run(async () => {
-      if (editing) await rpc('update_purchase', {p_id:editing.id,p_date:date,p_buyer:editing.buyer_id,
-        p_desc:legacyItems ? itemsMinor.map(i=>i.name).join(', ').slice(0,200) : itemsMinor[0].name,p_amount:amount,
-        p_items:itemsMinor.map(({name,amount}) => ({name,amount}))});
-        await rpc('update_purchase_item_details', {p_id:editing.id,p_rows:itemsMinor.map(({name,amount,quantity,unit})=>({name,amount,quantity,unit}))});
-      else await rpc('add_products', {p_group:s.gid,p_date:date,p_rows:itemsMinor});
+      if (editing) {
+        await rpc('update_purchase', {p_id:editing.id,p_date:date,p_buyer:editing.buyer_id,
+          p_desc:legacyItems ? itemsMinor.map(i=>i.name).join(', ').slice(0,200) : itemsMinor[0].name,p_amount:amount,
+          p_items:itemsMinor.map(({name,amount}) => ({name,amount}))});
+        await rpc('update_purchase_item_details', {p_id:editing.id,p_rows:itemsMinor.map(({name,amount,quantity,unit})=>({name,amount,quantity:adminNameOnly && !Number.isFinite(quantity) ? null : quantity,unit:adminNameOnly && !unit ? null : unit}))});
+      } else await rpc('add_products', {p_group:s.gid,p_date:date,p_rows:itemsMinor});
       await s.reloadGroup(); go(editing ? '#/list' : '#/');
       toast(editing ? t("সংশোধন সংরক্ষিত হয়েছে।") : t("বাজার যোগ হয়েছে।"));
     });

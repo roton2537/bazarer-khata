@@ -67,7 +67,7 @@ export function PurchaseList() {
                     </details> : null}
                     {canEdit(p) ? <div className="btn-row">
                       <button className="btn small secondary" onClick={() => go(`#/edit/${p.id}`)}>{t("সংশোধন")}</button>
-                      <Btn busy={busy} className="small danger secondary" onClick={() => del(p)}>{t("মুছুন")}</Btn></div> : null}
+                      {(!s.isAdmin || p.buyer_id === s.me?.id) ? <Btn busy={busy} className="small danger secondary" onClick={() => del(p)}>{t("মুছুন")}</Btn> : null}</div> : null}
                   </div>
                 ) : null}
               </div>
@@ -123,7 +123,7 @@ export function PurchaseForm({ editId }) {
     if (!validItems) return toast(t("প্রতিটি পণ্যের নাম ও দাম দিন।"), true);
     run(async () => {
       if (editing) await rpc('update_purchase', {p_id:editing.id,p_date:date,p_buyer:editing.buyer_id,
-        p_desc:legacyItems ? editing.description : itemsMinor[0].name,p_amount:amount,
+        p_desc:legacyItems ? itemsMinor.map(i=>i.name).join(', ').slice(0,200) : itemsMinor[0].name,p_amount:amount,
         p_items:legacyItems ? itemsMinor.map(({name,amount}) => ({name,amount})) : []});
       else await rpc('add_products', {p_group:s.gid,p_date:date,p_rows:itemsMinor});
       await s.reloadGroup(); go(editing ? '#/list' : '#/');

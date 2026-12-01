@@ -11,6 +11,7 @@ test('অ্যাডমিন অন্য সদস্যের কেনা �
     { token: uuid(), name: 'চাল', amount: T(300) },
     { token: uuid(), name: 'ডাল', amount: T(100) },
   ]));
+  await ctx.setToday('2026-11-11');
   await ctx.rpc('karim', 'add_products', gid, '2026-11-11', JSON.stringify([
     { token: uuid(), name: 'চাল', amount: T(500) },
   ]));

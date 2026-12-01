@@ -439,3 +439,21 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 .report-product-summary span{font-size:11px;color:var(--muted)}
 .report-product-summary b{font-size:13px;overflow-wrap:anywhere}
 @media(max-width:520px){.report-product-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.report-product-summary>div:last-child{grid-column:1/-1}}
+
+
+/* Settlement refinements: compact transfer routes and avoid cramped mobile columns. */
+.transfer-route { grid-template-columns:minmax(0,1fr) minmax(76px,.78fr) minmax(0,1fr); }
+.route-profile b { max-width:100%; font-size:clamp(13px,2vw,16px); line-height:1.35; overflow-wrap:anywhere; }
+.route-amount strong { max-width:100%; font-size:clamp(12px,2vw,16px); }
+.settlement-history .settlement-payment-row:last-child { border-bottom:0; }
+@media (max-width:420px) {
+  .transfer-route { grid-template-columns:minmax(0,1fr) minmax(64px,.72fr) minmax(0,1fr); gap:5px; padding:12px 8px; }
+  .route-profile .avatar { width:34px; height:34px; }
+  .route-profile small { font-size:11px; }
+  .route-amount { min-height:36px; gap:5px; }
+  .route-arrow { margin-inline:1px; }
+}
+@media (min-width:760px) {
+  .settlement-list { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  .transfer-route { align-content:start; }
+}

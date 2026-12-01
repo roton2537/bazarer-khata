@@ -62,6 +62,7 @@ export async function newDb(latest = false) {
     await db.exec(readFileSync(join(here, '../supabase/migrations/20261201140000_admin_purchase_edit.sql'), 'utf8'));
     await db.exec(readFileSync(join(here, '../supabase/migrations/20261201125500_admin_member_purchase_name_only.sql'), 'utf8'));
     await db.exec(readFileSync(join(here, '../supabase/migrations/20261201153000_admin_cannot_delete_member_purchase.sql'), 'utf8'));
+    await db.exec(readFileSync(join(here, '../supabase/migrations/20261201200000_purchase_item_quantity_unit.sql'), 'utf8'));
   }
   return db;
 }

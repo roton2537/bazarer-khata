@@ -132,11 +132,11 @@ export default function ReportInsights() {
             <div className="report-member-card-grid">
               <div><span>{t('বাজার')}</span><b>{fmtMoney(m.purchased, g)}</b></div>
               <div><span>{t('ভাগ')}</span><b>{fmtMoney(m.share, g)}</b></div>
-              <div><span>{t('শুরুতে বাকি')}</span><b>{fmtMoney(m.opening_balance, g)}</b></div>
-              <div><span>{t('এই মাসের পরিবর্তন')}</span><b>{fmtMoney(m.month_balance, g)}</b></div>
             </div>
             <details className="report-member-more">
-              <summary>{t('পরিশোধের বিস্তারিত')}</summary>
+              <summary>{t('আরও হিসাব দেখুন')}</summary>
+              <div><span>{t('শুরুতে বাকি')}</span><b>{fmtMoney(m.opening_balance, g)}</b></div>
+              <div><span>{t('এই মাসের পরিবর্তন')}</span><b>{fmtMoney(m.month_balance, g)}</b></div>
               <div><span>{t('পাঠিয়েছেন')}</span><b>{fmtMoney(m.sent, g)}</b></div>
               <div><span>{t('পেয়েছেন')}</span><b>{fmtMoney(m.received, g)}</b></div>
             </details>

@@ -433,3 +433,9 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .report-data-table th,.report-data-table td { padding:5px 3px; white-space:normal; }
   .report-insights .card { break-inside:avoid; box-shadow:none; }
 }
+
+.report-product-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.report-product-summary>div{display:grid;gap:4px;min-width:0;padding:10px;border-radius:11px;background:var(--line-2)}
+.report-product-summary span{font-size:11px;color:var(--muted)}
+.report-product-summary b{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:520px){.report-product-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.report-product-summary>div:last-child{grid-column:1/-1}}

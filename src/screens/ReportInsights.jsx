@@ -6,6 +6,7 @@ import { addMonths, dateLabel, fmtMoney, monthLabel, monthOf, todayDhaka, toBnDi
 
 const sum = (rows, key) => (rows || []).reduce((n, row) => n + (Number(row[key]) || 0), 0);
 const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+const csvMoney = (minor, decimals = 2) => { const value = Number(minor || 0); const scale = 10 ** decimals; const abs = Math.abs(value); const whole = Math.floor(abs / scale); const fraction = abs % scale; return (value < 0 ? '-' : '') + whole + (fraction ? '.' + String(fraction).padStart(decimals, '0') : ''); };
 
 export default function ReportInsights() {
   const s = useStore();
@@ -72,23 +73,23 @@ export default function ReportInsights() {
     const rows = [
       [g.name, monthLabel(s.month), rep.status === 'finalized' ? t('চূড়ান্ত') : t('খসড়া')],
       [],
-      [t('সদস্য'), t('বাজার করেছেন'), t('ভাগ'), t('শুরুতে বাকি'), t('পাঠিয়েছেন'), t('পেয়েছেন'), t('বর্তমান ব্যালেন্স')],
-      ...memberRows.map(m => [m.name, m.purchased, m.share, m.opening_balance, m.sent, m.received, m.balance]),
+      [t('সদস্য'), t('বাজার করেছেন'), t('ভাগ'), t('শুরুতে বাকি'), t('পাঠিয়েছেন'), t('পেয়েছেন'), t('বর্তমান ব্যালেন্স')].map(v => v + ' (' + g.currency_code + ')'),
+      ...memberRows.map(m => [m.name, csvMoney(m.purchased, g.currency_decimals), csvMoney(m.share, g.currency_decimals), csvMoney(m.opening_balance, g.currency_decimals), csvMoney(m.sent, g.currency_decimals), csvMoney(m.received, g.currency_decimals), csvMoney(m.balance, g.currency_decimals)]),
       [],
-      [t('পণ্য'), t('কতবার'), t('মোট খরচ')],
-      ...productRows.map(p => [p.name, p.count, p.total]),
+      [t('পণ্য'), t('কতবার'), t('মোট খরচ') + ' (' + g.currency_code + ')'],
+      ...productRows.map(p => [p.name, p.count, csvMoney(p.total, g.currency_decimals)]),
       [],
-      [t('তারিখ'), t('দৈনিক বাজার')],
-      ...daily.map(d => [d.date, d.total]),
+      [t('তারিখ'), t('দৈনিক বাজার') + ' (' + g.currency_code + ')'],
+      ...daily.map(d => [d.date, csvMoney(d.total, g.currency_decimals)]),
       [],
-      [t('পরিশোধ'), t('প্রেরক'), t('প্রাপক'), t('পরিমাণ'), t('অবস্থা'), t('নোট')],
-      ...paymentRows.map(p => [p.created_at, p.from_name, p.to_name, p.amount, p.status, paymentMeta?.[p.id]?.note || '']),
+      [t('পরিশোধ'), t('প্রেরক'), t('প্রাপক'), t('পরিমাণ') + ' (' + g.currency_code + ')', t('অবস্থা'), t('নোট')],
+      ...paymentRows.map(p => [p.created_at, p.from_name, p.to_name, csvMoney(p.amount, g.currency_decimals), p.status, paymentMeta?.[p.id]?.note || '']),
       [],
       [t('সংশোধনের ইতিহাস'), t('অনুরোধকারী'), t('অবস্থা'), t('কারণ')],
       ...correctionRows.map(c => [c.kind, c.requested_by_name, c.status, c.reason || '']),
       [],
-      [t('বন্ধ দিনের রিপোর্ট'), t('মোট বাজার')],
-      ...(closures || []).map(c => [c.ledger_date, c.report?.total || 0]),
+      [t('বন্ধ দিনের রিপোর্ট'), t('মোট বাজার') + ' (' + g.currency_code + ')'],
+      ...(closures || []).map(c => [c.ledger_date, csvMoney(c.report?.total || 0, g.currency_decimals)]),
     ];
     const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));

@@ -17,18 +17,27 @@ declare
   total bigint;
   previous_has_activity boolean;
   previous_finalized boolean;
+  unfinalized_month date;
+  carry_source_month date;
   d_ids uuid[] := '{}'; d_amt bigint[] := '{}';
   c_ids uuid[] := '{}'; c_amt bigint[] := '{}';
   r record; i int := 1; j int := 1; x bigint;
   sett jsonb := '[]'::jsonb;
 begin
-  previous_finalized := exists (
-    select 1 from public.months z where z.group_id = g and z.month = prev
+  select max(a.month) into unfinalized_month
+  from (
+    select p.month from public.purchases p where p.group_id = g and p.month < ms and p.deleted_at is null
+    union select y.month from public.payments y where y.group_id = g and y.month < ms
+    union select c.month from public.corrections c where c.group_id = g and c.month < ms
+  ) a
+  where not exists (
+    select 1 from public.months z where z.group_id = g and z.month = a.month
   );
-  previous_has_activity :=
-    exists (select 1 from public.purchases p where p.group_id = g and p.month = prev and p.deleted_at is null)
-    or exists (select 1 from public.payments y where y.group_id = g and y.month = prev)
-    or exists (select 1 from public.corrections c where c.group_id = g and c.month = prev);
+  previous_has_activity := unfinalized_month is not null;
+
+  select max(z.month) into carry_source_month
+  from public.months z where z.group_id = g and z.month < ms;
+  previous_finalized := not previous_has_activity and carry_source_month is not null;
 
   select coalesce(jsonb_agg(to_jsonb(t) order by t.seq), '[]'::jsonb)
     into rows
@@ -63,7 +72,8 @@ begin
              limit 1),
             0
           )
-          from public.months z where z.group_id = g and z.month = prev
+          from public.months z where z.group_id = g and z.month < ms and not previous_has_activity
+          order by z.month desc limit 1
         ), 0)::bigint as opening_balance
     ) a
     where mm.group_id = g and (
@@ -132,7 +142,9 @@ begin
     'previous_month', prev,
     'previous_month_has_activity', previous_has_activity,
     'previous_month_finalized', previous_finalized,
-    'carry_forward_ready', (not previous_has_activity or previous_finalized)
+    'unfinalized_month', unfinalized_month,
+    'carry_source_month', carry_source_month,
+    'carry_forward_ready', not previous_has_activity
   );
 end
 $function$;
@@ -172,14 +184,17 @@ begin
 
   -- Never silently skip an unsettled month: finalize it first so its closing
   -- balances can become the next month's opening balances.
-  if (
-    exists (select 1 from public.purchases p where p.group_id = p_group and p.month = prev and p.deleted_at is null)
-    or exists (select 1 from public.payments y where y.group_id = p_group and y.month = prev)
-    or exists (select 1 from public.corrections c where c.group_id = p_group and c.month = prev)
-  ) and not exists (
-    select 1 from public.months z where z.group_id = p_group and z.month = prev
+  if exists (
+    select 1 from (
+      select p.month from public.purchases p where p.group_id = p_group and p.month < m and p.deleted_at is null
+      union select y.month from public.payments y where y.group_id = p_group and y.month < m
+      union select c.month from public.corrections c where c.group_id = p_group and c.month < m
+    ) activity
+    where not exists (
+      select 1 from public.months z where z.group_id = p_group and z.month = activity.month
+    )
   ) then
-    raise exception 'আগের মাসের হিসাব আগে চূড়ান্ত করুন। তারপর এই মাসের বকেয়া Carry Forward হবে।';
+    raise exception 'আগের সব সক্রিয় মাস আগে চূড়ান্ত করুন। তারপর বকেয়া ধারাবাহিকভাবে Carry Forward হবে।';
   end if;
 
   select count(*) into pc from public.corrections

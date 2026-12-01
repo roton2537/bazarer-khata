@@ -192,7 +192,7 @@ export function PurchaseForm({ editId }) {
             <Field label={t("পরিমাণ")}><input required type="number" inputMode="decimal" min="0.001" step="0.001" value={it.quantity} disabled={adminNameOnly} onChange={e=>setItem(i,'quantity',e.target.value)} placeholder="e.g. 5" /></Field>
             <Field label={t("একক")}><input required list="purchase-unit-suggestions" maxLength={24} value={it.unit} disabled={adminNameOnly} onChange={e=>setItem(i,'unit',e.target.value)} placeholder="kg, pcs..." /></Field>
           </div>
-          <Field label={t("মোট দাম (SAR)")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field>
+          <Field label={t("মোট দাম")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field>
         </section>)}</div>
         <datalist id="purchase-unit-suggestions">{['kg','g','litre','ml','pcs','packet','pack','box','bottle','bag','dozen','tray'].map(unit=><option key={unit} value={unit}/>)}</datalist>
         {(!editing || (legacyItems && !adminNameOnly)) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',quantity:'',unit:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}

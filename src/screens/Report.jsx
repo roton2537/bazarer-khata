@@ -265,7 +265,7 @@ function MemberBreakdown({ purchases, members, group }) {
   return (
     <section className="section card stack member-breakdown">
       <h2>{t("সদস্যের বাজার ও ভাগ")}</h2>
-      <details className="fold">
+      <details className="fold" open>
         <summary>{t("কে কত বাজার করেছেন, কার ভাগ কত")}</summary>
         <div className="stack" style={{ marginTop: 10 }}>
           {rows.map((member) => {

@@ -20,7 +20,7 @@ export function PurchaseList() {
   };
   const [ask, confirmNode] = useConfirm();
   const [busy, run] = useAction();
-  const canEdit = (p) => !s.data.closures.some(d => d.ledger_date === p.bazar_date) && s.isActive && s.data.report.status !== 'finalized' && p.buyer_id === s.me.id;
+  const canEdit = (p) => !s.data.closures.some(d => d.ledger_date === p.bazar_date) && s.isActive && s.data.report.status !== 'finalized' && (p.buyer_id === s.me.id || s.isAdmin);
   const nameOf = (id) => s.data.members.find((m) => m.id === id)?.display_name || '';
   const del = async (p) => {
     const ok = await ask({ title: t("বাজারটি মুছবেন?"), body: `“${p.description}” (${fmtMoney(p.amount, g)}) মুছে ফেললে সবার হিসাব থেকে এটি বাদ যাবে। খবরের তালিকায় মোছার কথা দেখাবে।`, confirmText: t("হ্যাঁ, মুছুন"), danger: true });
@@ -121,7 +121,7 @@ export function PurchaseForm({ editId }) {
     e.preventDefault();
     if (!validItems) return toast(t("প্রতিটি পণ্যের নাম ও দাম দিন।"), true);
     run(async () => {
-      if (editing) await rpc('update_purchase', {p_id:editing.id,p_date:date,p_buyer:s.me.id,
+      if (editing) await rpc('update_purchase', {p_id:editing.id,p_date:date,p_buyer:editing.buyer_id,
         p_desc:legacyItems ? editing.description : itemsMinor[0].name,p_amount:amount,
         p_items:legacyItems ? itemsMinor.map(({name,amount}) => ({name,amount})) : []});
       else await rpc('add_products', {p_group:s.gid,p_date:date,p_rows:itemsMinor});
@@ -133,7 +133,7 @@ export function PurchaseForm({ editId }) {
     const ok = await ask({ title: t("বাজারটি মুছবেন?"), body: t("মুছে ফেললে সবার হিসাব থেকে এটি বাদ যাবে।"), confirmText: t("হ্যাঁ, মুছুন"), danger: true });
     if (ok) run(async () => { await rpc('delete_purchase', { p_id: editing.id }); await s.reloadGroup(); go('#/list'); }, t("মুছে ফেলা হয়েছে।"));
   };
-  if (!s.isActive || (!editId && (s.month !== cm || s.data.report.status === 'finalized')) || (editId && (!editing || editing.buyer_id !== s.me?.id || s.data.closures.some(d => d.ledger_date === editing.bazar_date) || s.data.report.status === 'finalized'))) return <div className="app no-nav"><p className="muted center" style={{ marginTop: 60 }}>{t("বাজারটি পাওয়া যায়নি।")}</p><button className="btn" onClick={() => go('#/list')}>{t("ফিরে যান")}</button></div>;
+  if (!s.isActive || (!editId && (s.month !== cm || s.data.report.status === 'finalized')) || (editId && (!editing || (editing.buyer_id !== s.me?.id && !s.isAdmin) || s.data.closures.some(d => d.ledger_date === editing.bazar_date) || s.data.report.status === 'finalized'))) return <div className="app no-nav"><p className="muted center" style={{ marginTop: 60 }}>{t("বাজারটি পাওয়া যায়নি।")}</p><button className="btn" onClick={() => go('#/list')}>{t("ফিরে যান")}</button></div>;
 
   return (
     <div className="app no-nav">
@@ -147,7 +147,8 @@ export function PurchaseForm({ editId }) {
         {(!editing || legacyItems) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}
         <div className="row between" style={{marginTop:16}}><b>{t("মোট")}</b><b>{fmtMoney(amount,g)}</b></div>
         <Field label={t("বাজারের তারিখ")}><input type="date" value={date} min={editing?.month || cm} max={editing && editing.month < cm ? new Date(Date.parse(addMonths(editing.month, 1)) - 86400000).toISOString().slice(0, 10) : today} onChange={(e) => setDate(e.target.value)} required /></Field>
-        <p className="small muted">{t("ক্রেতা: ")}{s.me?.display_name}</p>
+        <p className="small muted">{t("ক্রেতা: ")}{editing ? (s.data.members.find(m => m.id === editing.buyer_id)?.display_name || '') : s.me?.display_name}</p>
+        {editing && s.isAdmin && editing.buyer_id !== s.me?.id && <p className="small muted">{t("অ্যাডমিন হিসেবে এই সদস্যের বাজার সংশোধন করছেন।")}</p>}
 
         <div className="card" style={{ marginTop: 16, background: '#f4efdc', boxShadow: 'none' }}>
           <h3>{t("কারা ভাগে আছেন")}</h3>
@@ -158,7 +159,7 @@ export function PurchaseForm({ editId }) {
             </>
           )}
         </div>
-        {editing ? <div style={{ marginTop: 14 }}><Btn busy={busy} type="button" className="danger secondary" onClick={remove}>{t("বাজারটি মুছুন")}</Btn></div> : null}
+        {editing && (!s.isAdmin || editing.buyer_id === s.me?.id) ? <div style={{ marginTop: 14 }}><Btn busy={busy} type="button" className="danger secondary" onClick={remove}>{t("বাজারটি মুছুন")}</Btn></div> : null}
         {s.data.closures.some(d => d.ledger_date === date) && <p role="status">{t("এই তারিখ বন্ধ। অন্য তারিখ বেছে নিন।")}</p>}
         <div className="cta-bar form"><Btn disabled={s.data.closures.some(d => d.ledger_date === date)} busy={busy} type="submit">{editing ? t("সংশোধন সংরক্ষণ করুন") : t("সংরক্ষণ করুন")}</Btn></div>
       </form>

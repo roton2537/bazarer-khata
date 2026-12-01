@@ -132,8 +132,7 @@ test('monthly budget follows the selected ledger month', () => {
 
 test('settlement share summary uses real line breaks', () => {
   const settlement = readFileSync(join(root, 'src/screens/Settlement.jsx'), 'utf8');
-  assert.match(settlement, /lines\.join\('\n'\)/);
-  assert.doesNotMatch(settlement, /lines\.join\('\\n'\)/);
+  assert.match(settlement, /const summary = lines\.join\('\\n'\);/);
 });
 
 test('narrow mobile navigation keeps five targets in one row and menu can dismiss', () => {

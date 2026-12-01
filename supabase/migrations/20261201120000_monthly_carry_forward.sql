@@ -235,3 +235,8 @@ begin
   return jsonb_build_object('ok', true);
 end
 $function$;
+
+
+-- The RPC is intentionally callable by signed-in clients; the function body enforces admin membership.
+revoke all on function public.finalize_month(uuid, date, boolean) from public, anon;
+grant execute on function public.finalize_month(uuid, date, boolean) to authenticated;

@@ -107,13 +107,16 @@ export default function Report() {
       </div>
 
       <ReportInsights />
-      <ProductReport />
+      <details className="section fold">
+        <summary><h2>{t("পণ্যভিত্তিক রিপোর্ট")}</h2></summary>
+        <ProductReport />
+      </details>
       <MemberBreakdown purchases={s.data.purchases} members={s.data.members} group={g} />
       {!finalized && (pendingCorr.length > 0 || doneCorr.length > 0) ? (
-        <div className="section">
-          <h2>{t("সংশোধনের অনুরোধ")}</h2>
+        <details className="section fold">
+          <summary><h2>{t("সংশোধনের অনুরোধ")}</h2><small>{toBnDigits(pendingCorr.length)} {t("টি অপেক্ষায়")}</small></summary>
           {[...pendingCorr, ...doneCorr].map((c) => <CorrectionCard key={c.id} c={c} g={g} />)}
-        </div>
+        </details>
       ) : null}
 
       {((s.isAdmin && !finalized) || s.data.closures.length > 0) && <section className="section card stack">

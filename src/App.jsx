@@ -99,6 +99,8 @@ function Routes({session,authError,hash}){
 
 function Authed({ hash, invite }) {
   const s = useStore();
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { setMoreOpen(false); }, [hash]);
   if (s.memberships?.some(m => !m.left_on && m.role === 'member') && !s.session.user.email) return <MemberCredentials onDone={() => go('#/')} />;
   if (hash === '#/account' || hash === '#/member-setup') return <Account />;
   if (s.error && (!s.memberships || !s.data)) return <main className="app no-nav"><section className="card stack" role="alert"><h1>{t("খাতা লোড করা যায়নি")}</h1><p>{s.error}</p><button className="btn" disabled={s.loading} onClick={() => s.refresh().catch(() => {})}>{t("আবার চেষ্টা করুন")}</button><a href="#/account">{t("আমার অ্যাকাউন্ট")}</a></section></main>;
@@ -122,9 +124,13 @@ function Authed({ hash, invite }) {
   if (r.startsWith('/edit/')) return <PurchaseForm key={r} editId={r.split('/')[2]} />;
 
   const pendingForMe = (s.data.report.payments || []).filter((p) => p.status === 'pending' && p.to === s.me?.id).length;
-  const tabs = [
-    ['/', 'home', t("হোম")], ['/list', 'basket', t("বাজার")], ['/report', 'report', t("রিপোর্ট")], ['/settlement', 'wallet', t("হিসাব"), pendingForMe], ['/members', 'users', t("সদস্য")], ...(canChat ? [['/chat', 'chat', t('চ্যাট')]] : []), ['/settings', 'gear', t("সেটিংস")],
+  const primaryTabs = [
+    ['/', 'home', t("হোম")], ['/list', 'basket', t("বাজার")], ['/report', 'report', t("রিপোর্ট")], ['/settlement', 'wallet', t("হিসাব"), pendingForMe],
   ];
+  const secondaryTabs = [
+    ['/members', 'users', t("সদস্য")], ...(canChat ? [['/chat', 'chat', t('চ্যাট')]] : []), ['/settings', 'gear', t("সেটিংস")],
+  ];
+  const tabs = [...primaryTabs, ...secondaryTabs];
   let body;
   if (inChat) body = <GroupChat key={s.gid} />;
   else if (r === '/list') body = <PurchaseList />;
@@ -142,15 +148,23 @@ function Authed({ hash, invite }) {
         </a>}
         {body}
       </div>
-      {!inChat && s.isActive && s.month === monthOf(todayDhaka()) && s.data.report.status !== 'finalized' && !s.data.closures.some(d=>d.ledger_date===todayDhaka()) &&
-        <a href="#/add" className="mobile-quick-add noprint" aria-label={t('বাজার যোগ করুন')}><Icon name="plus" /></a>}
-      <nav className="nav" aria-label={t("প্রধান মেনু")}><div className="nav-in">
+      {!inChat && <nav className="nav" aria-label={t("প্রধান মেনু")}><div className="nav-in">
         {tabs.map(([p, ic, label, badge]) => (
-          <a key={p} aria-current={r === p ? "page" : undefined} href={`#${p}`} className={r === p || (p === '/' && r === '') ? 'on' : ''}>
+          <a key={p} aria-current={r === p ? "page" : undefined} href={`#${p}`}
+            className={`${r === p || (p === '/' && r === '') ? 'on' : ''}${secondaryTabs.some(([path]) => path === p) ? ' nav-secondary' : ''}`}>
             <Icon name={ic} />{label}{badge ? <span className="badge">{badge}</span> : null}
           </a>
         ))}
-      </div></nav>
+        <button type="button" className={`nav-more${secondaryTabs.some(([path]) => path === r) ? ' on' : ''}`}
+          aria-expanded={moreOpen} aria-controls="mobile-more-menu" onClick={() => setMoreOpen(value => !value)}>
+          <Icon name="more" />{t("আরও")}
+        </button>
+      </div></nav>}
+      {!inChat && moreOpen && <div className="mobile-more-menu" id="mobile-more-menu" role="menu" aria-label={t("আরও মেনু")}>
+        {secondaryTabs.map(([p, ic, label]) => <a key={p} role="menuitem" href={`#${p}`} onClick={() => setMoreOpen(false)} className={r === p ? 'on' : ''}>
+          <Icon name={ic} />{label}
+        </a>)}
+      </div>}
     </>
   );
 }

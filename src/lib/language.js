@@ -158,6 +158,10 @@ const english = {
   ,'প্রত্যাখ্যাত':'Rejected'
   ,'মেয়াদ শেষ':'Expired'
   ,'বাতিল':'Cancelled'
+
+  ,'মোট পণ্য':'Products'
+  ,'মোট পণ্য খরচ':'Total product spend'
+  ,'সর্বোচ্চ খরচের পণ্য':'Highest-spend product'
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

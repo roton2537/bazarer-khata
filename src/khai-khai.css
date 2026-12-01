@@ -366,3 +366,17 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .nav .nav-in a svg { width:19px; height:19px; }
   .nav .nav-in a { font-size:clamp(9px,2.6vw,11px); }
 }
+
+
+/* Monthly carry-forward summary: stacked on narrow screens, compact grid on desktop. */
+.settlement-carry-list{display:grid;gap:10px}
+.settlement-carry-row{display:grid;grid-template-columns:minmax(110px,1.1fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.settlement-carry-row>div{display:grid;gap:4px;min-width:0}
+.settlement-carry-row span{font-size:12px;color:var(--muted)}
+.settlement-carry-row strong{font-size:13px;overflow-wrap:anywhere}
+.settlement-carry .report-section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:700px){
+  .settlement-carry-row{grid-template-columns:1fr 1fr;gap:10px}
+  .settlement-carry-row>b{grid-column:1/-1}
+  .settlement-carry-row>div{padding:8px;background:var(--surface-2);border-radius:8px}
+}

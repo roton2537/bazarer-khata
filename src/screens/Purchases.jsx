@@ -189,8 +189,8 @@ export function PurchaseForm({ editId }) {
           <div className="purchase-line-head"><span className="purchase-line-number">{i+1}</span><b>{t("পণ্যের তথ্য")}</b>{items.length>1 && !adminNameOnly && <button type="button" className="purchase-remove" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}</div>
           <Field label={t("পণ্যের নাম")}><input required list={`product-suggestions-${it.token}`} maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /><datalist id={`product-suggestions-${it.token}`}>{productNames.map(name => <option key={name.toLocaleLowerCase()} value={name} />)}</datalist></Field>
           <div className="purchase-line-grid">
-            <Field label={t("পরিমাণ")}><input required type="number" inputMode="decimal" min="0.001" step="0.001" value={it.quantity} onChange={e=>setItem(i,'quantity',e.target.value)} placeholder="e.g. 5" /></Field>
-            <Field label={t("একক")}><input required list="purchase-unit-suggestions" maxLength={24} value={it.unit} onChange={e=>setItem(i,'unit',e.target.value)} placeholder="kg, pcs..." /></Field>
+            <Field label={t("পরিমাণ")}><input required type="number" inputMode="decimal" min="0.001" step="0.001" value={it.quantity} disabled={adminNameOnly} onChange={e=>setItem(i,'quantity',e.target.value)} placeholder="e.g. 5" /></Field>
+            <Field label={t("একক")}><input required list="purchase-unit-suggestions" maxLength={24} value={it.unit} disabled={adminNameOnly} onChange={e=>setItem(i,'unit',e.target.value)} placeholder="kg, pcs..." /></Field>
           </div>
           <Field label={t("মোট দাম (SAR)")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field>
         </section>)}</div>

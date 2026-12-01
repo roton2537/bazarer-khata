@@ -43,6 +43,24 @@ begin
 
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_group::text, 0));
 
+  -- Keep the purchase-list heading in sync for older itemized purchases.
+  update public.purchases p
+     set description = (
+       select pg_catalog.string_agg(
+         case when pg_catalog.lower(pg_catalog.btrim(part)) = pg_catalog.lower(pg_catalog.btrim(p_old_name))
+              then btrim(p_new_name) else part end,
+         ', ' order by ord
+       )
+       from pg_catalog.unnest(pg_catalog.string_to_array(p.description, ', ')) with ordinality as parts(part, ord)
+     ),
+     updated_at = pg_catalog.now()
+   where p.group_id = p_group and p.month = m and p.deleted_at is null
+     and exists (
+       select 1 from public.purchase_items i
+       where i.purchase_id = p.id and i.group_id = p_group
+         and pg_catalog.lower(pg_catalog.btrim(i.name)) = pg_catalog.lower(pg_catalog.btrim(p_old_name))
+     );
+
   update public.purchase_items i
      set name = btrim(p_new_name)
    where i.group_id = p_group
@@ -54,7 +72,7 @@ begin
      );
   get diagnostics item_count = row_count;
 
-  -- Older single-product purchases may have no purchase_items row.
+  -- Current product-entry flow stores one product in purchases.description.
   update public.purchases p
      set description = btrim(p_new_name), updated_at = pg_catalog.now()
    where p.group_id = p_group and p.month = m and p.deleted_at is null

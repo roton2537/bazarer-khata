@@ -38,7 +38,6 @@ export default function Settlement() {
   const myReceive = settlements.filter(x => x.to === meId).reduce((sum, x) => sum + x.amount, 0);
   const pendingSent = pendingOutgoing.reduce((sum, p) => sum + p.amount, 0);
   const pendingReceived = pendingIncoming.reduce((sum, p) => sum + p.amount, 0);
-  const totalDue = settlements.reduce((sum, x) => sum + x.amount, 0);
   const openingRows = (rep.members || []).filter(m => Number(m.opening_balance || 0) !== 0);
   const hasPendingFinalizeItems = Number(rep.pending_payments || 0) > 0 || Number(rep.pending_corrections || 0) > 0;
   const meta = id => s.data.paymentMeta?.[id] || {};
@@ -73,7 +72,6 @@ export default function Settlement() {
   const shareSummary = async () => {
     const lines = [
       `${g.name} — ${monthLabel(s.month)}`,
-      `${t('মোট বাকি')}: ${fmtMoney(totalDue, g)}`,
       ...settlements.map(x => `• ${x.from_name} → ${x.to_name}: ${fmtMoney(x.amount, g)}`),
       ...pendingIncoming.map(p => `${t('আপনার কাছে নিশ্চিতের অপেক্ষায়')}: ${p.from_name} · ${fmtMoney(p.amount, g)}`),
     ];
@@ -113,11 +111,8 @@ export default function Settlement() {
         <p className="small muted">{t('আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।')}</p>
       </section>}
 
-      <section className="card settlement-hero">
-        <div className="settlement-hero-top">
-          <div><span>{t('মোট বাকি (আগের বকেয়াসহ)')}</span><strong>{fmtMoney(totalDue, g)}</strong></div>
-          <Tag kind={finalized ? '' : 'amber'}>{finalized ? t('চূড়ান্ত') : t('চলমান হিসাব')}</Tag>
-        </div>
+      <section className="card settlement-hero settlement-personal">
+        <div className="row between"><h2>{t('আপনার হিসাব')}</h2><Tag kind={finalized ? '' : 'amber'}>{finalized ? t('চূড়ান্ত') : t('চলমান হিসাব')}</Tag></div>
         <div className="settlement-personal-grid">
           <div><span>{t('আমাকে দিতে হবে')}</span><strong>{fmtMoney(myOwe, g)}</strong></div>
           <div><span>{t('আমি পাব')}</span><strong>{fmtMoney(myReceive, g)}</strong></div>

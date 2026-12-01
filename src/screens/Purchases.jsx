@@ -114,7 +114,7 @@ export function PurchaseForm({ editId }) {
         }
         const counts = new Map();
         const addName = (value) => {
-          const name = String(value || '').trim().replace(/\\s+/g, ' ');
+          const name = String(value || '').trim().replace(/\s+/g, ' ');
           if (!name) return;
           const key = name.toLocaleLowerCase();
           const existing = counts.get(key);

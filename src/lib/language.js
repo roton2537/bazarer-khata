@@ -5,6 +5,17 @@ let current = 'bn';
 export function setCurrentLanguage(language){current=language==='en'?'en':'bn';}
 export function language(){return current;}
 const english = {
+'অ্যাডমিন যেকোনো সদস্যের এই মাসের পণ্যের নাম পরিবর্তন করতে পারবেন।':'Admins can rename products purchased by any member this month.',
+'চূড়ান্ত মাসে পণ্যের নাম পরিবর্তন বন্ধ থাকে।':'Product renaming is disabled for finalized months.',
+'নতুন পণ্যের নাম':'New product name',
+'নতুন পণ্যের নাম লিখুন।':'Enter the new product name.',
+'পণ্যের নাম পরিবর্তন':'Rename product',
+'পণ্যের নাম পরিবর্তন করবেন?':'Rename this product?',
+'এই মাসে সব সদস্যের বাজারে একই নামের পণ্য পরিবর্তন হবে। দাম, তারিখ, ক্রেতা ও ভাগ অপরিবর্তিত থাকবে।':'This renames the matching product in every member’s purchases this month. Amounts, dates, buyers and shares stay unchanged.',
+'নাম পরিবর্তন করুন':'Rename',
+'পণ্যের নাম পরিবর্তন হয়েছে।':'Product name updated.',
+'টি আইটেম আপডেট হয়েছে।':'items updated.',
+
 'আপনি বাজার করেছেন':'Your purchases',
 'আপনার দেনা–পাওনা':'Your payments', 'পুরো হিসাব দেখুন':'View full report', 'এই মাসে আপনার কোনো বাকি নেই।':'You have no outstanding payments this month.',
 'যাঁকে দেবেন':'Pay to', 'যাঁর কাছ থেকে পাবেন':'Receive from', 'সদস্যদের হিসাব':'Member accounts',

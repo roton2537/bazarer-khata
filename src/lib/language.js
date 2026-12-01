@@ -171,6 +171,12 @@ const english = {
   ,'মেয়াদ শেষ':'Expired'
   ,'বাতিল':'Cancelled'
 
+  ,'পরিমাণ':'Quantity'
+  ,'একক':'Unit'
+  ,'মোট দাম (SAR)':'Total price (SAR)'
+  ,'পণ্যের তথ্য':'Product details'
+  ,'প্রতিটি পণ্যের নাম, পরিমাণ, একক ও মোট দাম দিন।':'Enter a product name, quantity, unit and total price for every item.'
+  ,'পণ্যের তথ্য ঠিকমতো দিন।':'Enter valid product details.'
   ,'মোট পণ্য':'Products'
   ,'মোট পণ্য খরচ':'Total product spend'
   ,'সর্বোচ্চ খরচের পণ্য':'Highest-spend product'

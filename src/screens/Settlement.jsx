@@ -3,7 +3,7 @@ import { t } from '../lib/language.js';
 import { useStore } from '../store.jsx';
 import { Header, Empty } from './parts.jsx';
 import { fmtMoney, dayLabel, todayDhaka, monthOf, monthLabel, toBnDigits } from '../lib/format.js';
-import { Btn, Tag, useAction, useToast } from '../ui.jsx';
+import { Btn, Tag, useAction, useToast, useConfirm } from '../ui.jsx';
 import { rpc } from '../lib/supabase.js';
 import { PaySheet, AdjustSheet, SettlementCards } from './Report.jsx';
 
@@ -28,6 +28,7 @@ export default function Settlement() {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [busy, run] = useAction();
+  const [ask, confirmNode] = useConfirm();
   const toast = useToast();
   const payments = rep.payments || [];
   const settlements = rep.settlements || [];
@@ -38,6 +39,8 @@ export default function Settlement() {
   const pendingSent = pendingOutgoing.reduce((sum, p) => sum + p.amount, 0);
   const pendingReceived = pendingIncoming.reduce((sum, p) => sum + p.amount, 0);
   const totalDue = settlements.reduce((sum, x) => sum + x.amount, 0);
+  const openingRows = (rep.members || []).filter(m => Number(m.opening_balance || 0) !== 0);
+  const hasPendingFinalizeItems = Number(rep.pending_payments || 0) > 0 || Number(rep.pending_corrections || 0) > 0;
   const meta = id => s.data.paymentMeta?.[id] || {};
 
   const filteredPayments = useMemo(() => {
@@ -50,6 +53,18 @@ export default function Settlement() {
     });
   }, [payments, filter, search, s.data.paymentMeta]);
 
+  const finalizeMonth = async () => {
+    const pendingText = hasPendingFinalizeItems
+      ? `\n\n${Number(rep.pending_payments || 0)} ${t('টি অপেক্ষমাণ পেমেন্ট')} এবং ${Number(rep.pending_corrections || 0)} ${t('টি সংশোধনের অনুরোধ')} চূড়ান্ত করার সময় যথাক্রমে Expired ও Rejected হবে; এগুলো হিসাব থেকে বাদ থাকবে।`
+      : '';
+    if (!await ask({ title: `${monthLabel(s.month)} ${t('মাসের হিসাব চূড়ান্ত করবেন?')}`, body: t('চূড়ান্ত রিপোর্ট স্থায়ী হবে। বাকি টাকা পরের মাসের Opening Balance হবে।') + pendingText, confirmText: t('চূড়ান্ত করুন') })) return;
+    run(async () => {
+      const result = await rpc('finalize_month', { p_group: s.gid, p_month: s.month, p_force: hasPendingFinalizeItems });
+      if (!result?.ok) throw new Error(t('মাস চূড়ান্ত করা যায়নি। অপেক্ষমাণ আইটেমগুলো আবার দেখুন।'));
+      await s.reloadGroup();
+    }, t('মাস চূড়ান্ত হয়েছে। বকেয়া পরের মাসে Carry Forward হবে।'));
+  };
+  const signedBalance = amount => amount === 0 ? fmtMoney(0, g) : `${amount < 0 ? t('দিতে হবে') : t('পাবেন')} · ${fmtMoney(Math.abs(amount), g)}`;
   const payAct = (fn, id, msg) => run(async () => {
     await rpc(fn, { p_id: id });
     await s.reloadGroup();
@@ -79,9 +94,26 @@ export default function Settlement() {
   return (
     <>
       <Header title={t('দেনা-পাওনা ও পরিশোধ')} />
+      {rep.previous_month_has_activity && !rep.previous_month_finalized && <div className="banner amber section">
+        {monthLabel(rep.unfinalized_month || rep.previous_month)} {t('মাসের হিসাব এখনো চূড়ান্ত হয়নি। আগের মাস Finalize করলে তার বকেয়া এখানে যুক্ত হবে।')}
+      </div>}
+
+      {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">
+        <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></div>
+        {openingRows.length ? <div className="settlement-carry-list">
+          {openingRows.map(m => <div className="settlement-carry-row" key={m.id}>
+            <b>{m.name}</b>
+            <div><span>{t('আগের বকেয়া')}</span><strong>{signedBalance(Number(m.opening_balance || 0))}</strong></div>
+            <div><span>{t('এই মাসের পরিবর্তন')}</span><strong>{signedBalance(Number(m.month_balance || 0))}</strong></div>
+            <div><span>{t('বর্তমান মোট বাকি')}</span><strong>{signedBalance(Number(m.balance || 0))}</strong></div>
+          </div>)}
+        </div> : <p className="small muted">{t('আগের মাস থেকে কোনো বকেয়া Carry Forward হয়নি।')}</p>}
+        <p className="small muted">{t('আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।')}</p>
+      </section>}
+
       <section className="card settlement-hero">
         <div className="settlement-hero-top">
-          <div><span>{t('এই মাসে মোট বাকি')}</span><strong>{fmtMoney(totalDue, g)}</strong></div>
+          <div><span>{t('মোট বাকি (আগের বকেয়াসহ)')}</span><strong>{fmtMoney(totalDue, g)}</strong></div>
           <Tag kind={finalized ? '' : 'amber'}>{finalized ? t('চূড়ান্ত') : t('চলমান হিসাব')}</Tag>
         </div>
         <div className="settlement-personal-grid">
@@ -165,6 +197,13 @@ export default function Settlement() {
         </div> : <div className="card"><Empty icon="report" title={t('এখনও কোনো পরিশোধ লেখা হয়নি')} /></div>}
       </section>
 
+      {s.isAdmin && !finalized && s.month < monthOf(today) && <section className="section card noprint stack">
+        <h2>{t('মাস চূড়ান্ত ও বকেয়া Carry Forward')}</h2>
+        <p className="small muted">{t('মাসের রিপোর্ট স্থায়ীভাবে সংরক্ষণ হবে। চূড়ান্ত পাওনা-দেনা পরের মাসের Opening Balance হবে। আগে সব পেমেন্ট নিশ্চিত বা নিষ্পত্তি করুন।')}</p>
+        {hasPendingFinalizeItems && <p className="small muted">{t('অপেক্ষমাণ আইটেম আছে। Force Finalize করলে পেমেন্ট Expired এবং সংশোধন Rejected হবে।')}</p>}
+        <Btn busy={busy} onClick={finalizeMonth}>{t('মাস চূড়ান্ত করুন ও বকেয়া বহন করুন')}</Btn>
+      </section>}
+
       {s.isAdmin && !finalized && s.month === monthOf(today) && <section className="section noprint">
         <h2>{t('সমন্বয় ভুক্তি')}</h2>
         <p className="small muted">{t('চূড়ান্ত হয়ে যাওয়া আগের মাসের ভুল সরাসরি বদলানো যায় না। এখানে চলতি মাসে একটি নিশ্চিত সমন্বয় যোগ করে দুজনের হিসাব শুধরে নিন।')}</p>
@@ -174,6 +213,7 @@ export default function Settlement() {
       {finalized && rep.pending_payments > 0 && <div className="banner" style={{ marginTop: 16 }}>{t('এই মাস চূড়ান্ত হওয়ার সময় কিছু পরিশোধ নিশ্চিত হয়নি। সেগুলো হিসাবে ধরা হয়নি।')}</div>}
       {paySheet && <PaySheet init={paySheet} onClose={() => setPaySheet(null)} />}
       {adjSheet && <AdjustSheet onClose={() => setAdjSheet(false)} />}
+      {confirmNode}
     </>
   );
 }

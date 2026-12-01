@@ -343,3 +343,60 @@ test('মাসিক বাজেট: শুধু অ্যাডমিন ন
   await ctx.rpc('rahim','set_month_budget',gid,'2026-11-01',null);
   assert.equal((await ctx.as('rahim','select count(*)::int c from monthly_budgets')).rows[0].c,0);
 });
+
+
+test('মাসিক Carry Forward: আগের মাসের বকেয়া পরের মাসের Opening Balance; নতুন পেমেন্টে বকেয়া কমে', async () => {
+  const ctx = new Ctx(await newDb(true));
+  const { gid, mem } = await fourMembers(ctx);
+  await ctx.setToday('2026-11-10');
+  for (const [n, amt] of [['rahim', 300], ['karim', 700], ['abdul', 500], ['salam', 500]]) {
+    await ctx.rpc(n, 'add_purchase', gid, uuid(), '2026-11-10', mem[n], 'নভেম্বরের বাজার', T(amt), '[]');
+  }
+
+  await ctx.setToday('2026-12-03');
+  const novBefore = await ctx.rpc('rahim', 'month_report', gid, '2026-11-01');
+  assert.equal(byName(novBefore, 'রহিম').balance, -T(200));
+  assert.equal(byName(novBefore, 'করিম').balance, T(200));
+  await ctx.rpc('rahim', 'finalize_month', gid, '2026-11-01', false);
+
+  let dec = await ctx.rpc('karim', 'month_report', gid, '2026-12-01');
+  assert.equal(dec.total, 0, 'নভেম্বরের কেনাকাটা ডিসেম্বরের খরচে আবার যোগ হবে না');
+  assert.equal(byName(dec, 'রহিম').opening_balance, -T(200));
+  assert.equal(byName(dec, 'করিম').opening_balance, T(200));
+  assert.equal(byName(dec, 'রহিম').month_balance, 0);
+  assert.equal(byName(dec, 'রহিম').balance, -T(200));
+  assert.equal(dec.settlements[0].amount, T(200));
+  assert.equal(dec.previous_month_finalized, true);
+
+  // ডিসেম্বরের পেমেন্ট নভেম্বরের বকেয়াও কমাবে, কিন্তু নভেম্বরের রিপোর্ট বদলাবে না।
+  const payment = await ctx.rpc('rahim', 'add_payment', gid, uuid(), '2026-12-01', mem.karim, T(50), 'নভেম্বরের বকেয়া পরিশোধ');
+  await ctx.rpc('karim', 'confirm_payment', payment);
+  dec = await ctx.rpc('rahim', 'month_report', gid, '2026-12-01');
+  assert.equal(byName(dec, 'রহিম').balance, -T(150));
+  assert.equal(byName(dec, 'করিম').balance, T(150));
+  assert.equal(dec.settlements[0].amount, T(150));
+
+  const novAfter = await ctx.rpc('rahim', 'month_report', gid, '2026-11-01');
+  assert.deepEqual(novAfter.members, novBefore.members, 'নভেম্বরের সদস্যভিত্তিক ব্যালেন্স অপরিবর্তিত থাকবে');
+  assert.deepEqual(novAfter.settlements, novBefore.settlements, 'নভেম্বরের Settlement অপরিবর্তিত থাকবে');
+  assert.deepEqual(novAfter.purchases, novBefore.purchases, 'নভেম্বরের কেনাকাটা অপরিবর্তিত থাকবে');
+
+  await ctx.setToday('2027-01-03');
+  await ctx.rpc('rahim', 'finalize_month', gid, '2026-12-01', false);
+  const jan = await ctx.rpc('karim', 'month_report', gid, '2027-01-01');
+  assert.equal(byName(jan, 'রহিম').opening_balance, -T(150));
+  assert.equal(byName(jan, 'করিম').opening_balance, T(150));
+});
+
+test('আগের মাসে বাজার থাকলে সেটি Finalize না করে পরের মাস Finalize করা যাবে না', async () => {
+  const ctx = new Ctx(await newDb(true));
+  const { gid, mem } = await fourMembers(ctx);
+  await ctx.setToday('2026-11-10');
+  await ctx.rpc('rahim', 'add_purchase', gid, uuid(), '2026-11-10', mem.rahim, 'নভেম্বরের বাজার', T(400), '[]');
+  await ctx.setToday('2027-01-03');
+  await ctx.fails(ctx.rpc('karim', 'finalize_month', gid, '2026-11-01', false), /শুধু অ্যাডমিন/);
+  await ctx.fails(
+    ctx.rpc('rahim', 'finalize_month', gid, '2026-12-01', false),
+    /আগের সব সক্রিয় মাস আগে চূড়ান্ত করুন/
+  );
+});

@@ -31,6 +31,7 @@ test('buyers own their purchases and only email admins can issue one-use member 
     await ctx.rpc('karim','add_purchase',gid,uuid(),'2026-11-02',mem.karim,'Milk',200,'[]');
     const reports = await ctx.as('karim','select report from public.closed_dates');
     assert.equal(reports.rows[0].report.total,500);
-    await assert.rejects(ctx.rpc('rahim','finalize_month',gid,date,false));
+    await ctx.rpc('rahim','finalize_month',gid,date,false);
+    assert.equal((await ctx.rpc('rahim','month_report',gid,date)).status,'finalized');
   } finally { await db.close(); }
 });

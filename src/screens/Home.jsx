@@ -1,8 +1,8 @@
 import { t } from '../lib/language.js';
 import React from 'react';
 import { useStore } from '../store.jsx';
-import { Header, Avatar, Empty, Balance } from './parts.jsx';
-import { fmtMoney, dayLabel, todayDhaka, monthOf, toBnDigits } from '../lib/format.js';
+import { Header, Avatar, Empty } from './parts.jsx';
+import { fmtMoney, dayLabel, monthOf, toBnDigits } from '../lib/format.js';
 import { rpc } from '../lib/supabase.js';
 
 export default function Home() {
@@ -12,7 +12,6 @@ export default function Home() {
   const balanceLabel = balance > 0 ? t('আপনি পাবেন') : balance < 0 ? t('আপনি দেবেন') : t('আপনার দেনা–পাওনা');
   const nameOf = id => s.data.members.find(m => m.id === id)?.display_name || '';
   const recent = s.data.purchases.slice(0, 4);
-  const memberBalances = [...(rep.members || [])].sort((a, b) => Number(a.balance || 0) - Number(b.balance || 0));
   const [monthlyBudget, setMonthlyBudget] = React.useState(null);
   React.useEffect(() => {
     let active = true;
@@ -21,7 +20,6 @@ export default function Home() {
       .catch(() => { if (active) setMonthlyBudget(null); });
     return () => { active = false; };
   }, [s.gid, s.month]);
-  const today = todayDhaka();
   const pendingCount = (rep.payments || []).filter(p => p.status === 'pending' && (p.to === s.me?.id || p.from === s.me?.id)).length;
 
 
@@ -67,20 +65,6 @@ export default function Home() {
       {pendingCount > 0 && <a className="banner khai-pending-link" href="#/settlement">
         {t("আপনার করণীয়")} · {toBnDigits(pendingCount)} {t("টি অপেক্ষমাণ পরিশোধ — হিসাব ট্যাবে দেখুন")}
       </a>}
-
-      <section className="card khai-card" aria-label={t("সদস্যভিত্তিক দেনা-পাওনা")}>
-        <div className="khai-section-head"><h2>{t("সদস্যভিত্তিক দেনা-পাওনা")}</h2><a href="#/report">{t("বিস্তারিত রিপোর্ট")}</a></div>
-        {memberBalances.length === 0 ? <Empty icon="users" title={t("সদস্যের হিসাব পাওয়া যায়নি")} /> : memberBalances.map(m => (
-          <div className="khai-member-balance" key={m.id}>
-            <Avatar name={m.name} id={m.id} sm />
-            <div className="grow khai-member-info">
-              <b>{m.name}{m.id === s.me?.id ? <span className="small muted">{t(" (আমি)")}</span> : null}</b>
-              <span className="small muted">{t("ভাগ")} {fmtMoney(m.share ?? 0, g)} · {t("বাজার")} {fmtMoney(m.purchased ?? 0, g)}</span>
-            </div>
-            <div className="khai-member-net"><Balance value={Number(m.balance ?? 0)} g={g} /></div>
-          </div>
-        ))}
-      </section>
 
       <section className="card khai-card" aria-label={t("সাম্প্রতিক বাজার")}>
         <div className="khai-section-head"><h2>{t("সাম্প্রতিক বাজার")}</h2><a href="#/list">{t("সব দেখুন")}</a></div>

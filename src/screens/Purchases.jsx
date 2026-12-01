@@ -142,7 +142,7 @@ export function PurchaseForm({ editId }) {
       <form className="card" onSubmit={submit}>
         {items.map((it,i) => <div className="row product-entry-row" key={it.token} style={{marginBottom:10,alignItems:'end'}}>
           <div className="grow"><Field label={t("পণ্যের নাম")}><input required maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /></Field></div>
-          <div style={{width:'32%',minWidth:0}}><Field label={t("দাম")}><input required inputMode="decimal" value={it.amount} readOnly={adminNameOnly} aria-readonly={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field></div>
+          <div style={{width:'32%',minWidth:0}}><Field label={t("দাম")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field></div>
           {items.length>1 && !adminNameOnly && <button type="button" className="btn small secondary" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}
         </div>)}
         {(!editing || (legacyItems && !adminNameOnly)) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}

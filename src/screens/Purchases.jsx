@@ -169,7 +169,7 @@ export function PurchaseForm({ editId }) {
         await rpc('update_purchase', {p_id:editing.id,p_date:date,p_buyer:editing.buyer_id,
           p_desc:legacyItems ? itemsMinor.map(i=>i.name).join(', ').slice(0,200) : itemsMinor[0].name,p_amount:amount,
           p_items:itemsMinor.map(({name,amount}) => ({name,amount}))});
-        await rpc('update_purchase_item_details', {p_id:editing.id,p_rows:itemsMinor.map(({name,amount,quantity,unit})=>({name,amount,quantity:adminNameOnly && !Number.isFinite(quantity) ? null : quantity,unit:adminNameOnly && !unit ? null : unit}))});
+        await rpc('update_purchase_item_details', {p_id:editing.id,p_rows:itemsMinor.map(({name,amount,quantity,unit})=>({name,amount,quantity:adminNameOnly && !(quantity > 0) ? null : quantity,unit:adminNameOnly && !unit ? null : unit}))});
       } else await rpc('add_products', {p_group:s.gid,p_date:date,p_rows:itemsMinor});
       await s.reloadGroup(); go(editing ? '#/list' : '#/');
       toast(editing ? t("সংশোধন সংরক্ষিত হয়েছে।") : t("বাজার যোগ হয়েছে।"));

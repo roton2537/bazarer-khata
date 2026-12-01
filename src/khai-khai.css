@@ -378,5 +378,5 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 @media(max-width:700px){
   .settlement-carry-row{grid-template-columns:1fr 1fr;gap:10px}
   .settlement-carry-row>b{grid-column:1/-1}
-  .settlement-carry-row>div{padding:8px;background:var(--surface-2);border-radius:8px}
+  .settlement-carry-row>div{padding:8px;background:var(--line-2);border-radius:8px}
 }

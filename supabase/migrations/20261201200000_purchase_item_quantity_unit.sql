@@ -16,9 +16,11 @@ begin
   for row in select value from jsonb_array_elements(p_rows) loop
     if nullif(btrim(row->>'name'),'') is null
       or coalesce((row->>'amount')::bigint,0) <= 0
-      or coalesce((row->>'quantity')::numeric,0) <= 0
-      or nullif(btrim(row->>'unit'),'') is null
-    then raise exception 'প্রতিটি পণ্যের নাম, পরিমাণ, একক ও মোট দাম দিন।'; end if;
+      or ((row->>'quantity') is null and (row->>'unit') is not null)
+      or ((row->>'unit') is null and (row->>'quantity') is not null)
+      or ((row->>'quantity') is not null and coalesce((row->>'quantity')::numeric,0) <= 0)
+      or ((row->>'unit') is not null and nullif(btrim(row->>'unit'),'') is null)
+    then raise exception 'পণ্যের তথ্য ঠিকমতো দিন।'; end if;
 
     pid := public.add_purchase(
       p_group,(row->>'token')::uuid,p_date,buyer,row->>'name',

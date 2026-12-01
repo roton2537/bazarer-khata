@@ -365,3 +365,68 @@ input.big { font-size: 28px; font-weight: 700; min-height: 64px; text-align: lef
   .purchase-line-compact .field input { padding-inline: 3px; font-size: 11px; }
   .purchase-line-compact .purchase-remove { width: 23px; }
 }
+
+
+/* Two-row mobile purchase item: product name first, details below */
+@media (max-width: 600px) {
+  .app.no-nav:has(.purchase-items-list) > form.card { padding: 8px; }
+  .purchase-line-card.purchase-line-compact {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.35fr) 30px;
+    grid-template-rows: auto auto;
+    align-items: end;
+    gap: 7px 6px;
+    padding: 9px;
+    border-radius: 12px;
+  }
+  .purchase-line-compact .purchase-line-number { display: none; }
+  .purchase-line-compact .field { min-width: 0; margin: 0; }
+  .purchase-line-compact .field:nth-of-type(1) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .purchase-line-compact .field:nth-of-type(2) { grid-column: 1; grid-row: 2; }
+  .purchase-line-compact .field:nth-of-type(3) { grid-column: 2; grid-row: 2; }
+  .purchase-line-compact .field:nth-of-type(4) { grid-column: 3; grid-row: 2; }
+  .purchase-line-compact .field > span:first-child {
+    display: block;
+    margin: 0 0 3px;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .purchase-line-compact .field input {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .purchase-line-compact .purchase-remove {
+    grid-column: 4;
+    grid-row: 2;
+    width: 30px;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0;
+    align-self: end;
+    border-radius: 8px;
+    font-size: 20px;
+  }
+}
+@media (max-width: 360px) {
+  .app.no-nav:has(.purchase-items-list) { padding-left: 4px; padding-right: 4px; }
+  .app.no-nav:has(.purchase-items-list) > form.card { padding: 6px; }
+  .purchase-line-card.purchase-line-compact {
+    grid-template-columns: minmax(0, .9fr) minmax(0, .85fr) minmax(0, 1.3fr) 28px;
+    gap: 6px 4px;
+    padding: 8px 6px;
+  }
+  .purchase-line-compact .field > span:first-child { font-size: 10px; }
+  .purchase-line-compact .field input { height: 38px; min-height: 38px; padding-inline: 6px; font-size: 13px; }
+  .purchase-line-compact .purchase-remove { width: 28px; height: 38px; min-height: 38px; }
+}

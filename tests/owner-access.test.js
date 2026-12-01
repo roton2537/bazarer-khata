@@ -41,7 +41,7 @@ test('buyers own their purchases and only email admins can issue one-use member 
     await ctx.setToday('2026-11-02');
     await ctx.rpc('karim','add_purchase',gid,uuid(),'2026-11-02',mem.karim,'Milk',200,'[]');
     const reports = await ctx.as('karim','select report from public.closed_dates');
-    assert.equal(reports.rows[0].report.total,500);
+    assert.equal(reports.rows[0].report.total,1400, 'নিজের ৯০০ টাকার বাজার ও বন্ধ দিনের ৫০০ টাকার বাজার রিপোর্টে থাকবে');
     await ctx.rpc('rahim','finalize_month',gid,date,false);
     assert.equal((await ctx.rpc('rahim','month_report',gid,date)).status,'finalized');
   } finally { await db.close(); }

@@ -90,8 +90,8 @@ export function PurchaseForm({ editId }) {
   const [busy, run] = useAction();
   const [date, setDate] = useState(editing?.bazar_date || today);
   const [items, setItems] = useState(() => editing?.purchase_items?.length
-    ? editing.purchase_items.map(i => ({name:i.name,amount:minorToInput(i.amount,dec),token:newToken()}))
-    : [{name:editing?.description || '',amount:editing ? minorToInput(editing.amount,dec) : '',token:newToken()}]);
+    ? editing.purchase_items.map(i => ({name:i.name,quantity:i.quantity == null ? '' : String(i.quantity),unit:i.unit || '',amount:minorToInput(i.amount,dec),token:newToken()}))
+    : [{name:editing?.description || '',quantity:'',unit:'',amount:editing ? minorToInput(editing.amount,dec) : '',token:newToken()}]);
   const [preview, setPreview] = useState([]);
   const [productNames, setProductNames] = useState([]);
 
@@ -138,9 +138,9 @@ export function PurchaseForm({ editId }) {
   }, [s.gid]);
   const legacyItems = !!editing?.purchase_items?.length;
   const adminNameOnly = !!editing && s.isAdmin && editing.buyer_id !== s.me?.id;
-  const itemsMinor = items.map(i => ({name:i.name.trim(),amount:parseMoney(i.amount,dec),token:i.token}));
+  const itemsMinor = items.map(i => ({name:i.name.trim(),quantity:Number(i.quantity),unit:i.unit.trim(),amount:parseMoney(i.amount,dec),token:i.token}));
   const amount = itemsMinor.reduce((sum,i) => sum + (i.amount || 0), 0);
-  const validItems = itemsMinor.every(i => i.name && i.amount > 0);
+  const validItems = itemsMinor.every(i => i.name && Number.isFinite(i.quantity) && i.quantity > 0 && i.unit && i.amount > 0);
 
   useEffect(() => {
     if (!amount || amount <= 0) { setPreview([]); return undefined; }
@@ -163,11 +163,12 @@ export function PurchaseForm({ editId }) {
   const setItem = (i, k, v) => setItems((a) => a.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const submit = (e) => {
     e.preventDefault();
-    if (!validItems) return toast(t("প্রতিটি পণ্যের নাম ও দাম দিন।"), true);
+    if (!validItems) return toast(t("প্রতিটি পণ্যের নাম, পরিমাণ, একক ও মোট দাম দিন।"), true);
     run(async () => {
       if (editing) await rpc('update_purchase', {p_id:editing.id,p_date:date,p_buyer:editing.buyer_id,
         p_desc:legacyItems ? itemsMinor.map(i=>i.name).join(', ').slice(0,200) : itemsMinor[0].name,p_amount:amount,
-        p_items:legacyItems ? itemsMinor.map(({name,amount}) => ({name,amount})) : []});
+        p_items:itemsMinor.map(({name,amount}) => ({name,amount}))});
+        await rpc('update_purchase_item_details', {p_id:editing.id,p_rows:itemsMinor.map(({name,amount,quantity,unit})=>({name,amount,quantity,unit}))});
       else await rpc('add_products', {p_group:s.gid,p_date:date,p_rows:itemsMinor});
       await s.reloadGroup(); go(editing ? '#/list' : '#/');
       toast(editing ? t("সংশোধন সংরক্ষিত হয়েছে।") : t("বাজার যোগ হয়েছে।"));
@@ -183,12 +184,17 @@ export function PurchaseForm({ editId }) {
     <div className="app no-nav">
       <div className="topbar form-header"><div className="row"><button className="monthbar nb" style={{ width: 44, height: 44, borderRadius: 50, border: '1.5px solid var(--line)', background: 'var(--card)', color: 'var(--green)', fontSize: 20 }} onClick={() => go(editing ? '#/list' : '#/')} aria-label={t("ফিরে যান")}>←</button><h1 className="grow">{editing ? t("বাজার সংশোধন") : t("বাজার যোগ করুন")}</h1></div></div>
       <form className="card" onSubmit={submit}>
-        {items.map((it,i) => <div className="row product-entry-row" key={it.token} style={{marginBottom:10,alignItems:'end'}}>
-          <div className="grow"><Field label={t("পণ্যের নাম")}><input required list={`product-suggestions-${it.token}`} maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /><datalist id={`product-suggestions-${it.token}`}>{productNames.map(name => <option key={name.toLocaleLowerCase()} value={name} />)}</datalist></Field></div>
-          <div style={{width:'32%',minWidth:0}}><Field label={t("দাম")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field></div>
-          {items.length>1 && !adminNameOnly && <button type="button" className="btn small secondary" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}
-        </div>)}
-        {(!editing || (legacyItems && !adminNameOnly)) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}
+        <div className="purchase-items-list">{items.map((it,i) => <section className="purchase-line-card" key={it.token}>
+          <div className="purchase-line-head"><span className="purchase-line-number">{i+1}</span><b>{t("পণ্যের তথ্য")}</b>{items.length>1 && !adminNameOnly && <button type="button" className="purchase-remove" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}</div>
+          <Field label={t("পণ্যের নাম")}><input required list={`product-suggestions-${it.token}`} maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /><datalist id={`product-suggestions-${it.token}`}>{productNames.map(name => <option key={name.toLocaleLowerCase()} value={name} />)}</datalist></Field>
+          <div className="purchase-line-grid">
+            <Field label={t("পরিমাণ")}><input required type="number" inputMode="decimal" min="0.001" step="0.001" value={it.quantity} onChange={e=>setItem(i,'quantity',e.target.value)} placeholder="e.g. 5" /></Field>
+            <Field label={t("একক")}><input required list="purchase-unit-suggestions" maxLength={24} value={it.unit} onChange={e=>setItem(i,'unit',e.target.value)} placeholder="kg, pcs..." /></Field>
+          </div>
+          <Field label={t("মোট দাম (SAR)")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field>
+        </section>)}</div>
+        <datalist id="purchase-unit-suggestions">{['kg','g','litre','ml','pcs','packet','pack','box','bottle','bag','dozen','tray'].map(unit=><option key={unit} value={unit}/>)}</datalist>
+        {(!editing || (legacyItems && !adminNameOnly)) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',quantity:'',unit:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}
         <div className="row between" style={{marginTop:16}}><b>{t("মোট")}</b><b>{fmtMoney(amount,g)}</b></div>
         <Field label={t("বাজারের তারিখ")}><input type="date" disabled={adminNameOnly} value={date} min={editing?.month || cm} max={editing && editing.month < cm ? new Date(Date.parse(addMonths(editing.month, 1)) - 86400000).toISOString().slice(0, 10) : today} onChange={(e) => setDate(e.target.value)} required /></Field>
         <p className="small muted">{t("ক্রেতা: ")}{editing ? (s.data.members.find(m => m.id === editing.buyer_id)?.display_name || '') : s.me?.display_name}</p>

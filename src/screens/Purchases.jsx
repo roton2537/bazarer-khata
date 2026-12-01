@@ -125,7 +125,7 @@ export function PurchaseForm({ editId }) {
         p_desc:legacyItems ? editing.description : itemsMinor[0].name,p_amount:amount,
         p_items:legacyItems ? itemsMinor.map(({name,amount}) => ({name,amount})) : []});
       else await rpc('add_products', {p_group:s.gid,p_date:date,p_rows:itemsMinor});
-      await s.reloadGroup(); go('#/');
+      await s.reloadGroup(); go(editing ? '#/list' : '#/');
       toast(editing ? t("সংশোধন সংরক্ষিত হয়েছে।") : t("বাজার যোগ হয়েছে।"));
     });
   };

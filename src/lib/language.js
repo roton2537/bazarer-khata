@@ -86,6 +86,28 @@ const english = {
   ,'এই মাস চূড়ান্ত হওয়ার সময় কিছু পরিশোধ নিশ্চিত হয়নি। সেগুলো হিসাবে ধরা হয়নি।':'Some payments were unconfirmed when this month was finalized. They were not included in the balance.'
   ,'বিস্তারিত দেনা-পাওনা আলাদা হিসাব ট্যাবে দেখুন।':'See the separate Settlements tab for detailed balances and payments.'
 
+
+  ,'আগের মাস থেকে Carry Forward':'Carried forward from previous month'
+  ,'আগের বকেয়া':'Previous balance'
+  ,'এই মাসের পরিবর্তন':'This month'
+  ,'বর্তমান মোট বাকি':'Current total balance'
+  ,'আগের মাস থেকে কোনো বকেয়া Carry Forward হয়নি।':'No balance was carried forward from the previous month.'
+  ,'আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।':'Previous month purchases are not added again; only the outstanding balance is carried forward.'
+  ,'মাসের হিসাব এখনো চূড়ান্ত হয়নি। আগের মাস Finalize করলে তার বকেয়া এখানে যুক্ত হবে।':'The previous month is not finalized yet. Its outstanding balance will appear here after it is finalized.'
+  ,'পাবেন':'To receive'
+  ,'দিতে হবে':'To pay'
+  ,'মাস চূড়ান্ত ও বকেয়া Carry Forward':'Finalize month and carry forward balance'
+  ,'মাসের রিপোর্ট স্থায়ীভাবে সংরক্ষণ হবে। চূড়ান্ত পাওনা-দেনা পরের মাসের Opening Balance হবে। আগে সব পেমেন্ট নিশ্চিত বা নিষ্পত্তি করুন।':'The monthly report will be permanently saved. The closing balance will become the next month’s opening balance. Confirm or resolve payments first.'
+  ,'অপেক্ষমাণ আইটেম আছে। Force Finalize করলে পেমেন্ট Expired এবং সংশোধন Rejected হবে।':'Pending items exist. Force Finalize will expire pending payments and reject pending corrections.'
+  ,'মাস চূড়ান্ত করুন ও বকেয়া বহন করুন':'Finalize month and carry forward'
+  ,'মাসের হিসাব চূড়ান্ত করবেন?':'Finalize this month?'
+  ,'চূড়ান্ত রিপোর্ট স্থায়ী হবে। বাকি টাকা পরের মাসের Opening Balance হবে।':'The final report will be permanent. Outstanding balances will become the next month’s opening balance.'
+  ,'চূড়ান্ত করুন':'Finalize'
+  ,'টি অপেক্ষমাণ পেমেন্ট':'pending payments'
+  ,'টি সংশোধনের অনুরোধ':'pending corrections'
+  ,'মাস চূড়ান্ত করা যায়নি। অপেক্ষমাণ আইটেমগুলো আবার দেখুন।':'Could not finalize the month. Review pending items and try again.'
+  ,'মাস চূড়ান্ত হয়েছে। বকেয়া পরের মাসে Carry Forward হবে।':'Month finalized. Outstanding balances will carry forward to the next month.'
+
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

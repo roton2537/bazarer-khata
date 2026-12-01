@@ -162,6 +162,7 @@ const english = {
   ,'মোট পণ্য':'Products'
   ,'মোট পণ্য খরচ':'Total product spend'
   ,'সর্বোচ্চ খরচের পণ্য':'Highest-spend product'
+  ,'এই মাসের পরিবর্তন':'This month movement'
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

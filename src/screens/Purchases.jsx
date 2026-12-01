@@ -185,14 +185,13 @@ export function PurchaseForm({ editId }) {
     <div className="app no-nav">
       <div className="topbar form-header"><div className="row"><button className="monthbar nb" style={{ width: 44, height: 44, borderRadius: 50, border: '1.5px solid var(--line)', background: 'var(--card)', color: 'var(--green)', fontSize: 20 }} onClick={() => go(editing ? '#/list' : '#/')} aria-label={t("ফিরে যান")}>←</button><h1 className="grow">{editing ? t("বাজার সংশোধন") : t("বাজার যোগ করুন")}</h1></div></div>
       <form className="card" onSubmit={submit}>
-        <div className="purchase-items-list">{items.map((it,i) => <section className="purchase-line-card" key={it.token}>
-          <div className="purchase-line-head"><span className="purchase-line-number">{i+1}</span><b>{t("পণ্যের তথ্য")}</b>{items.length>1 && !adminNameOnly && <button type="button" className="purchase-remove" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}</div>
-          <Field label={t("পণ্যের নাম")}><input required list={`product-suggestions-${it.token}`} maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /><datalist id={`product-suggestions-${it.token}`}>{productNames.map(name => <option key={name.toLocaleLowerCase()} value={name} />)}</datalist></Field>
-          <div className="purchase-line-grid">
-            <Field label={t("পরিমাণ")}><input required type="number" inputMode="decimal" min="0.001" step="0.001" value={it.quantity} disabled={adminNameOnly} onChange={e=>setItem(i,'quantity',e.target.value)} placeholder="e.g. 5" /></Field>
-            <Field label={t("একক")}><input required list="purchase-unit-suggestions" maxLength={24} value={it.unit} disabled={adminNameOnly} onChange={e=>setItem(i,'unit',e.target.value)} placeholder="kg, pcs..." /></Field>
-          </div>
+        <div className="purchase-items-list">{items.map((it,i) => <section className="purchase-line-card purchase-line-compact" key={it.token}>
+          <span className="purchase-line-number">{i+1}</span>
+          <Field label={t("পণ্যের নাম")}><input required list={`product-suggestions-${it.token}`} maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("পণ্য")} /><datalist id={`product-suggestions-${it.token}`}>{productNames.map(name => <option key={name.toLocaleLowerCase()} value={name} />)}</datalist></Field>
+          <Field label={t("পরিমাণ")}><input required type="number" inputMode="decimal" min="0.001" step="0.001" value={it.quantity} disabled={adminNameOnly} onChange={e=>setItem(i,'quantity',e.target.value)} placeholder="5" /></Field>
+          <Field label={t("একক")}><input required list="purchase-unit-suggestions" maxLength={24} value={it.unit} disabled={adminNameOnly} onChange={e=>setItem(i,'unit',e.target.value)} placeholder="kg" /></Field>
           <Field label={t("মোট দাম")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field>
+          {items.length>1 && !adminNameOnly && <button type="button" className="purchase-remove" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}
         </section>)}</div>
         <datalist id="purchase-unit-suggestions">{['kg','g','litre','ml','pcs','packet','pack','box','bottle','bag','dozen','tray'].map(unit=><option key={unit} value={unit}/>)}</datalist>
         {(!editing || (legacyItems && !adminNameOnly)) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',quantity:'',unit:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}

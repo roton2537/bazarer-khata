@@ -389,7 +389,7 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 .report-financial-grid span,.report-daily-stats span { color:var(--muted); font-size:12px; }
 .report-financial-grid strong { font-size:clamp(13px,2.7vw,18px); overflow-wrap:anywhere; }
 .report-table-wrap { width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
-.report-data-table { width:100%; min-width:760px; border-collapse:collapse; font-size:13px; }
+.report-data-table { width:100%; min-width:850px; border-collapse:collapse; font-size:13px; }
 .report-data-table th,.report-data-table td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
 .report-data-table th:first-child,.report-data-table td:first-child { text-align:left; white-space:normal; min-width:120px; }
 .report-data-table th { background:var(--line-2); }

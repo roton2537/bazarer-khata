@@ -87,6 +87,7 @@ const english = {
   ,'বিস্তারিত দেনা-পাওনা আলাদা হিসাব ট্যাবে দেখুন।':'See the separate Settlements tab for detailed balances and payments.'
 
 
+  ,'মোট বাকি (আগের বকেয়াসহ)':'Total outstanding (including carried balance)'
   ,'আগের মাস থেকে Carry Forward':'Carried forward from previous month'
   ,'আগের বকেয়া':'Previous balance'
   ,'এই মাসের পরিবর্তন':'This month'

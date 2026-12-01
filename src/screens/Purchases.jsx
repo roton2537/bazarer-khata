@@ -93,6 +93,49 @@ export function PurchaseForm({ editId }) {
     ? editing.purchase_items.map(i => ({name:i.name,amount:minorToInput(i.amount,dec),token:newToken()}))
     : [{name:editing?.description || '',amount:editing ? minorToInput(editing.amount,dec) : '',token:newToken()}]);
   const [preview, setPreview] = useState([]);
+  const [productNames, setProductNames] = useState([]);
+
+  // Load product names from every non-deleted purchase in this group, not just the selected month.
+  useEffect(() => {
+    let active = true;
+    const loadProductNames = async () => {
+      try {
+        const rows = [];
+        const pageSize = 1000;
+        for (let offset = 0; ; offset += pageSize) {
+          const page = await q(supabase.from('purchases')
+            .select('description,purchase_items(name)')
+            .eq('group_id', s.gid)
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false })
+            .range(offset, offset + pageSize - 1));
+          rows.push(...page);
+          if (page.length < pageSize) break;
+        }
+        const counts = new Map();
+        const addName = (value) => {
+          const name = String(value || '').trim().replace(/\\s+/g, ' ');
+          if (!name) return;
+          const key = name.toLocaleLowerCase();
+          const existing = counts.get(key);
+          counts.set(key, { name: existing?.name || name, count: (existing?.count || 0) + 1 });
+        };
+        for (const row of rows) {
+          const names = (row.purchase_items || []).map(item => item.name).filter(Boolean);
+          if (names.length) names.forEach(addName);
+          else addName(row.description);
+        }
+        const suggestions = [...counts.values()]
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'bn'))
+          .map(item => item.name);
+        if (active) setProductNames(suggestions);
+      } catch {
+        // Product suggestions are optional; manual product entry remains available.
+      }
+    };
+    loadProductNames();
+    return () => { active = false; };
+  }, [s.gid]);
   const legacyItems = !!editing?.purchase_items?.length;
   const adminNameOnly = !!editing && s.isAdmin && editing.buyer_id !== s.me?.id;
   const itemsMinor = items.map(i => ({name:i.name.trim(),amount:parseMoney(i.amount,dec),token:i.token}));
@@ -141,7 +184,7 @@ export function PurchaseForm({ editId }) {
       <div className="topbar form-header"><div className="row"><button className="monthbar nb" style={{ width: 44, height: 44, borderRadius: 50, border: '1.5px solid var(--line)', background: 'var(--card)', color: 'var(--green)', fontSize: 20 }} onClick={() => go(editing ? '#/list' : '#/')} aria-label={t("ফিরে যান")}>←</button><h1 className="grow">{editing ? t("বাজার সংশোধন") : t("বাজার যোগ করুন")}</h1></div></div>
       <form className="card" onSubmit={submit}>
         {items.map((it,i) => <div className="row product-entry-row" key={it.token} style={{marginBottom:10,alignItems:'end'}}>
-          <div className="grow"><Field label={t("পণ্যের নাম")}><input required maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /></Field></div>
+          <div className="grow"><Field label={t("পণ্যের নাম")}><input required list={`product-suggestions-${it.token}`} maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /><datalist id={`product-suggestions-${it.token}`}>{productNames.map(name => <option key={name.toLocaleLowerCase()} value={name} />)}</datalist></Field></div>
           <div style={{width:'32%',minWidth:0}}><Field label={t("দাম")}><input required inputMode="decimal" value={it.amount} disabled={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field></div>
           {items.length>1 && !adminNameOnly && <button type="button" className="btn small secondary" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}
         </div>)}

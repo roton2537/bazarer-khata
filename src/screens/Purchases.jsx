@@ -94,6 +94,7 @@ export function PurchaseForm({ editId }) {
     : [{name:editing?.description || '',amount:editing ? minorToInput(editing.amount,dec) : '',token:newToken()}]);
   const [preview, setPreview] = useState([]);
   const legacyItems = !!editing?.purchase_items?.length;
+  const adminNameOnly = !!editing && s.isAdmin && editing.buyer_id !== s.me?.id;
   const itemsMinor = items.map(i => ({name:i.name.trim(),amount:parseMoney(i.amount,dec),token:i.token}));
   const amount = itemsMinor.reduce((sum,i) => sum + (i.amount || 0), 0);
   const validItems = itemsMinor.every(i => i.name && i.amount > 0);
@@ -141,12 +142,12 @@ export function PurchaseForm({ editId }) {
       <form className="card" onSubmit={submit}>
         {items.map((it,i) => <div className="row product-entry-row" key={it.token} style={{marginBottom:10,alignItems:'end'}}>
           <div className="grow"><Field label={t("পণ্যের নাম")}><input required maxLength={legacyItems || !editing ? 100 : 200} value={it.name} onChange={e=>setItem(i,'name',e.target.value)} placeholder={t("চাল")} /></Field></div>
-          <div style={{width:'32%',minWidth:0}}><Field label={t("দাম")}><input required inputMode="decimal" value={it.amount} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field></div>
-          {items.length>1 && <button type="button" className="btn small secondary" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}
+          <div style={{width:'32%',minWidth:0}}><Field label={t("দাম")}><input required inputMode="decimal" value={it.amount} readOnly={adminNameOnly} aria-readonly={adminNameOnly} onChange={e=>setItem(i,'amount',e.target.value)} placeholder={t("০")} /></Field></div>
+          {items.length>1 && !adminNameOnly && <button type="button" className="btn small secondary" aria-label={t("পণ্য সরান")} onClick={()=>setItems(a=>a.filter((_,j)=>j!==i))}>×</button>}
         </div>)}
-        {(!editing || legacyItems) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}
+        {(!editing || (legacyItems && !adminNameOnly)) && <button type="button" className="btn secondary" disabled={items.length>=100} onClick={()=>setItems(a=>[...a,{name:'',amount:'',token:newToken()}])}>{t("+ আরেকটি পণ্য যোগ করুন")}</button>}
         <div className="row between" style={{marginTop:16}}><b>{t("মোট")}</b><b>{fmtMoney(amount,g)}</b></div>
-        <Field label={t("বাজারের তারিখ")}><input type="date" value={date} min={editing?.month || cm} max={editing && editing.month < cm ? new Date(Date.parse(addMonths(editing.month, 1)) - 86400000).toISOString().slice(0, 10) : today} onChange={(e) => setDate(e.target.value)} required /></Field>
+        <Field label={t("বাজারের তারিখ")}><input type="date" disabled={adminNameOnly} value={date} min={editing?.month || cm} max={editing && editing.month < cm ? new Date(Date.parse(addMonths(editing.month, 1)) - 86400000).toISOString().slice(0, 10) : today} onChange={(e) => setDate(e.target.value)} required /></Field>
         <p className="small muted">{t("ক্রেতা: ")}{editing ? (s.data.members.find(m => m.id === editing.buyer_id)?.display_name || '') : s.me?.display_name}</p>
         {editing && s.isAdmin && editing.buyer_id !== s.me?.id && <p className="small muted">{t("অ্যাডমিন হিসেবে এই সদস্যের বাজার সংশোধন করছেন।")}</p>}
 

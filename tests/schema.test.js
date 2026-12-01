@@ -394,6 +394,7 @@ test('আগের মাসে বাজার থাকলে সেটি Fin
   await ctx.setToday('2026-11-10');
   await ctx.rpc('rahim', 'add_purchase', gid, uuid(), '2026-11-10', mem.rahim, 'নভেম্বরের বাজার', T(400), '[]');
   await ctx.setToday('2027-01-03');
+  await ctx.fails(ctx.rpc('karim', 'finalize_month', gid, '2026-11-01', false), /শুধু অ্যাডমিন/);
   await ctx.fails(
     ctx.rpc('rahim', 'finalize_month', gid, '2026-12-01', false),
     /আগের সব সক্রিয় মাস আগে চূড়ান্ত করুন/

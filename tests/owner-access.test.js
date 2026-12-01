@@ -12,7 +12,12 @@ test('buyers own their purchases and only email admins can issue one-use member 
     const add = (user, buyer) => ctx.rpc(user, 'add_purchase', gid, uuid(), date, buyer, 'Rice', 500, '[]');
     await assert.rejects(add('rahim', mem.karim));
     const purchase = await add('karim', mem.karim);
-    await assert.rejects(ctx.rpc('rahim','update_purchase', purchase, date, mem.rahim, 'Rice', 900, '[]'));
+    await ctx.rpc('rahim','update_purchase', purchase, date, mem.karim, 'Rice renamed by admin', 900, '[]');
+    const adminEdit = (await ctx.admin('select buyer_id, description, amount from purchases where id=$1', [purchase])).rows[0];
+    assert.equal(adminEdit.buyer_id, mem.karim, 'অ্যাডমিন সম্পাদনা করলেও আসল ক্রেতা অপরিবর্তিত থাকবে');
+    assert.equal(adminEdit.description, 'Rice renamed by admin');
+    assert.equal(adminEdit.amount, 900);
+    await assert.rejects(ctx.rpc('abdul','update_purchase', purchase, date, mem.karim, 'Unauthorized', 950, '[]'));
     await assert.rejects(ctx.rpc('rahim','delete_purchase', purchase));
     await ctx.rpc('karim','update_purchase', purchase, date, mem.karim, 'Rice', 900, '[]');
     await ctx.rpc('karim','delete_purchase', purchase);

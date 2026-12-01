@@ -37,11 +37,50 @@ export default function Report() {
     };
   }, []);
   const shareSummary = async () => {
-    const lines = [`${g.name} — ${monthLabel(s.month)}${finalized ? '' : t(" (খসড়া)")}`, `${t("মোট বাজার")}: ${fmtMoney(rep.total, g)}`,
-      t("বিস্তারিত দেনা-পাওনা আলাদা হিসাব ট্যাবে দেখুন।")];
+    const members = (rep.members || []).filter((m) => Number(m.purchased || 0) || Number(m.share || 0) || Number(m.balance || 0));
+    const settlements = rep.settlements || [];
+    const lines = [
+      `🧾 ${g.name} — ${monthLabel(s.month)}`,
+      `অবস্থা: ${finalized ? 'চূড়ান্ত হিসাব' : 'খসড়া হিসাব'}`,
+      `মোট বাজার: ${fmtMoney(rep.total, g)}`,
+      '',
+      'সদস্যভিত্তিক হিসাব:',
+      ...members.map((m) => {
+        const balance = Number(m.balance || 0);
+        const status = balance < 0 ? 'দিতে হবে' : balance > 0 ? 'পাবেন' : 'মিটেছে';
+        return `• ${m.name}: বাজার ${fmtMoney(m.purchased, g)} | ভাগ ${fmtMoney(m.share, g)} | ${status} ${fmtMoney(Math.abs(balance), g)}`;
+      }),
+      '',
+      'দেনা-পাওনা মেটানোর প্রস্তাব:',
+      ...(settlements.length
+        ? settlements.map((item) => `• ${item.from_name} → ${item.to_name}: ${fmtMoney(item.amount, g)}`)
+        : ['• এই মাসে আলাদা করে পরিশোধের প্রস্তাব নেই।']),
+      '',
+      'নোট: এটি রিপোর্টের সারাংশ। চূড়ান্ত দেনা-পাওনার জন্য অ্যাপের হিসাব দেখুন।',
+    ];
     const text = lines.join('\n');
-    try { if (navigator.share) await navigator.share({ title: g.name, text }); else { await navigator.clipboard.writeText(text); toast(t("সারাংশ কপি হয়েছে।")); } }
-    catch (e) { if (e?.name !== 'AbortError') toast(t("শেয়ার করা যায়নি।"), true); }
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `${g.name} — ${monthLabel(s.month)}`, text });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        toast(t("সারাংশ কপি হয়েছে।"));
+      } else {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('Copy unavailable');
+        toast(t("সারাংশ কপি হয়েছে।"));
+      }
+    } catch (e) {
+      if (e?.name !== 'AbortError') toast(t("শেয়ার করা যায়নি।"), true);
+    }
   };
   const pendingCorr = s.data.corrections.filter((c) => c.status === 'pending');
   const doneCorr = s.data.corrections.filter((c) => c.status !== 'pending');

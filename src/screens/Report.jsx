@@ -1,5 +1,6 @@
 import { t, language } from '../lib/language.js';
 import ProductReport from './ProductReport.jsx';
+import ReportInsights from './ReportInsights.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../store.jsx';
 import { Header, Avatar, Empty } from './parts.jsx';
@@ -62,6 +63,7 @@ export default function Report() {
         </div>
       </div>
 
+      <ReportInsights />
       <ProductReport />
       <MemberBreakdown purchases={s.data.purchases} members={s.data.members} group={g} />
       {!finalized && (pendingCorr.length > 0 || doneCorr.length > 0) ? (

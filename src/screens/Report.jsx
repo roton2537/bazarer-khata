@@ -14,7 +14,11 @@ export default function Report() {
   const s = useStore(); const g = s.group; const rep = s.data.report; const toast = useToast();
   const finalized = rep.status === 'finalized';
   const today = todayDhaka();
-  const [selectedDate, setSelectedDate] = useState(s.month === monthOf(today) ? today : s.month);
+  const monthStart = `${s.month.slice(0, 7)}-01`;
+  const monthEnd = new Date(Date.UTC(Number(s.month.slice(0, 4)), Number(s.month.slice(5, 7)), 0)).toISOString().slice(0, 10);
+  const maxCloseDate = s.month === monthOf(today) ? today : monthEnd;
+  const [selectedDate, setSelectedDate] = useState(s.month === monthOf(today) ? today : monthStart);
+  useEffect(() => { setSelectedDate(s.month === monthOf(today) ? today : monthStart); }, [s.month, today]);
   const [ask, confirmNode] = useConfirm();
   const [busy, run] = useAction();
   useEffect(() => {
@@ -87,7 +91,7 @@ export default function Report() {
 
   const closeDate = async () => {
     if (!await ask({title: dayLabel(selectedDate) + ' তারিখের বাজার বন্ধ করবেন?', body:t("এই দিনের খরচ ও ভাগ সংরক্ষিত থাকবে। একই সদস্যরা অন্য তারিখে বাজার লিখতে পারবেন।"), confirmText:t("তারিখ বন্ধ করুন")})) return;
-    run(async () => { await rpc('close_ledger_date', {p_group:s.gid,p_date:selectedDate}); await reload(); }, t("তারিখ বন্ধ হয়েছে।"));
+    run(async () => { await rpc('close_ledger_date', {p_group:s.gid,p_date:selectedDate}); await s.reloadGroup(); }, t("তারিখ বন্ধ হয়েছে।"));
   };
 
   return (
@@ -114,7 +118,7 @@ export default function Report() {
 
       {((s.isAdmin && !finalized) || s.data.closures.length > 0) && <section className="section card stack">
         {s.isAdmin && !finalized && <form className="stack" onSubmit={e => {e.preventDefault(); closeDate();}}>
-          <Field label={t("বাজার বন্ধের তারিখ")}><input type="date" required min={s.month} max={s.month === monthOf(today) ? today : new Date(Date.parse(addMonths(s.month,1))-86400000).toISOString().slice(0,10)} value={selectedDate} onChange={e => setSelectedDate(e.target.value)} /></Field>
+          <Field label={t("বাজার বন্ধের তারিখ")}><input type="date" required min={monthStart} max={maxCloseDate} value={selectedDate} onChange={e => setSelectedDate(e.target.value)} /></Field>
           <Btn busy={busy} disabled={s.data.closures.some(d => d.ledger_date === selectedDate)}>{t("এই তারিখ বন্ধ করুন")}</Btn>
         </form>}
         {s.data.closures.map(d => <details key={d.ledger_date}><summary>{dayLabel(d.ledger_date)}{t(" · বন্ধ · ")}{fmtMoney(d.report.total,g)}</summary>

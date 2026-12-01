@@ -175,6 +175,30 @@ const english = {
   ,'মোট পণ্য খরচ':'Total product spend'
   ,'সর্বোচ্চ খরচের পণ্য':'Highest-spend product'
   ,'এই মাসের পরিবর্তন':'This month movement'
+
+  // Copy audit: complete English labels for the reviewed screens
+  ,'আরও':'More'
+  ,'মেনু বন্ধ করুন':'Close menu'
+  ,'আরও মেনু':'More menu'
+  ,'টি অপেক্ষমাণ পরিশোধ — হিসাব ট্যাবে দেখুন':'pending payment(s) — view in Settlements'
+  ,'টি অপেক্ষায়':'pending'
+  ,'দৈনিক বাজার':'Daily purchases'
+  ,'প্রেরক':'Sender'
+  ,'পরিমাণ':'Amount'
+  ,'অবস্থা':'Status'
+  ,'সংশোধনের ইতিহাস':'Correction history'
+  ,'অনুরোধকারী':'Requested by'
+  ,'কারণ':'Reason'
+  ,'আরও হিসাব দেখুন':'View more details'
+  ,'সংশোধন ও অডিট হিস্ট্রি':'Corrections & audit history'
+  ,'বিস্তারিত পেমেন্ট হিস্ট্রি ও নিশ্চিতকরণ হিসাব ট্যাবে দেখুন।':'View payment history and confirmations in Settlements.'
+  ,'হিসাব খুলুন':'Open Settlements'
+  ,'CSV ডাউনলোড':'Download CSV'
+  ,'আগের মাসের বকেয়া':'Previous month balance'
+  ,'আপনার হিসাব':'Your balance'
+  ,'নির্বাচিত মাসের মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে.':'Set a spending limit for the selected month. A warning appears at 80%.'
+  ,'নির্বাচিত মাসের বাজেট':'Budget for selected month'
+
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

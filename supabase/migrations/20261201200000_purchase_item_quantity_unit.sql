@@ -16,8 +16,6 @@ begin
   for row in select value from jsonb_array_elements(p_rows) loop
     if nullif(btrim(row->>'name'),'') is null
       or coalesce((row->>'amount')::bigint,0) <= 0
-      or coalesce((row->>'quantity')::numeric,0) <= 0
-      or nullif(btrim(row->>'unit'),'') is null
     then raise exception 'প্রতিটি পণ্যের নাম, পরিমাণ, একক ও মোট দাম দিন।'; end if;
 
     pid := public.add_purchase(
@@ -26,7 +24,7 @@ begin
       jsonb_build_array(jsonb_build_object('name',row->>'name','amount',row->>'amount'))
     );
     update public.purchase_items
-      set quantity=(row->>'quantity')::numeric, unit=btrim(row->>'unit')
+      set quantity=null, unit=null
       where purchase_id=pid;
     ids := array_append(ids,pid);
   end loop;

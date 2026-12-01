@@ -64,7 +64,7 @@ export default function Settlement() {
       await s.reloadGroup();
     }, t('মাস চূড়ান্ত হয়েছে। বকেয়া পরের মাসে Carry Forward হবে।'));
   };
-  const signedBalance = amount => `${amount < 0 ? t('দিতে হবে') : t('পাবেন')} · ${fmtMoney(Math.abs(amount), g)}`;
+  const signedBalance = amount => amount === 0 ? fmtMoney(0, g) : `${amount < 0 ? t('দিতে হবে') : t('পাবেন')} · ${fmtMoney(Math.abs(amount), g)}`;
   const payAct = (fn, id, msg) => run(async () => {
     await rpc(fn, { p_id: id });
     await s.reloadGroup();
@@ -113,7 +113,7 @@ export default function Settlement() {
 
       <section className="card settlement-hero">
         <div className="settlement-hero-top">
-          <div><span>{t('এই মাসে মোট বাকি')}</span><strong>{fmtMoney(totalDue, g)}</strong></div>
+          <div><span>{t('মোট বাকি (আগের বকেয়াসহ)')}</span><strong>{fmtMoney(totalDue, g)}</strong></div>
           <Tag kind={finalized ? '' : 'amber'}>{finalized ? t('চূড়ান্ত') : t('চলমান হিসাব')}</Tag>
         </div>
         <div className="settlement-personal-grid">

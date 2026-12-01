@@ -38,7 +38,6 @@ export default function Settlement() {
   const myReceive = settlements.filter(x => x.to === meId).reduce((sum, x) => sum + x.amount, 0);
   const pendingSent = pendingOutgoing.reduce((sum, p) => sum + p.amount, 0);
   const pendingReceived = pendingIncoming.reduce((sum, p) => sum + p.amount, 0);
-  const totalDue = settlements.reduce((sum, x) => sum + x.amount, 0);
   const openingRows = (rep.members || []).filter(m => Number(m.opening_balance || 0) !== 0);
   const hasPendingFinalizeItems = Number(rep.pending_payments || 0) > 0 || Number(rep.pending_corrections || 0) > 0;
   const meta = id => s.data.paymentMeta?.[id] || {};
@@ -73,11 +72,10 @@ export default function Settlement() {
   const shareSummary = async () => {
     const lines = [
       `${g.name} — ${monthLabel(s.month)}`,
-      `${t('মোট বাকি')}: ${fmtMoney(totalDue, g)}`,
       ...settlements.map(x => `• ${x.from_name} → ${x.to_name}: ${fmtMoney(x.amount, g)}`),
       ...pendingIncoming.map(p => `${t('আপনার কাছে নিশ্চিতের অপেক্ষায়')}: ${p.from_name} · ${fmtMoney(p.amount, g)}`),
     ];
-    const summary = lines.join('\\n');
+    const summary = lines.join('\n');
     try {
       if (navigator.share) await navigator.share({ title: t('দেনা-পাওনার সারাংশ'), text: summary });
       else { await navigator.clipboard.writeText(summary); toast(t('সারাংশ কপি হয়েছে।')); }
@@ -89,6 +87,8 @@ export default function Settlement() {
     pending: payments.filter(p => p.status === 'pending').length,
     confirmed: payments.filter(p => p.status === 'confirmed').length,
     rejected: payments.filter(p => p.status === 'rejected').length,
+    cancelled: payments.filter(p => p.status === 'cancelled').length,
+    expired: payments.filter(p => p.status === 'expired').length,
   };
 
   return (
@@ -99,7 +99,7 @@ export default function Settlement() {
       </div>}
 
       {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">
-        <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></div>
+        <div className="report-section-title"><h2>{t('আগের মাসের বকেয়া')}</h2></div>
         {openingRows.length ? <div className="settlement-carry-list">
           {openingRows.map(m => <div className="settlement-carry-row" key={m.id}>
             <b>{m.name}</b>
@@ -111,11 +111,8 @@ export default function Settlement() {
         <p className="small muted">{t('আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।')}</p>
       </section>}
 
-      <section className="card settlement-hero">
-        <div className="settlement-hero-top">
-          <div><span>{t('মোট বাকি (আগের বকেয়াসহ)')}</span><strong>{fmtMoney(totalDue, g)}</strong></div>
-          <Tag kind={finalized ? '' : 'amber'}>{finalized ? t('চূড়ান্ত') : t('চলমান হিসাব')}</Tag>
-        </div>
+      <section className="card settlement-hero settlement-personal">
+        <div className="row between"><h2>{t('আপনার হিসাব')}</h2><Tag kind={finalized ? '' : 'amber'}>{finalized ? t('চূড়ান্ত') : t('চলমান হিসাব')}</Tag></div>
         <div className="settlement-personal-grid">
           <div><span>{t('আমাকে দিতে হবে')}</span><strong>{fmtMoney(myOwe, g)}</strong></div>
           <div><span>{t('আমি পাব')}</span><strong>{fmtMoney(myReceive, g)}</strong></div>
@@ -123,10 +120,9 @@ export default function Settlement() {
           <div><span>{t('আমার কাছে অপেক্ষায়')}</span><strong>{fmtMoney(pendingReceived, g)}</strong></div>
         </div>
         <p className="small muted">{t('অপেক্ষমাণ পরিশোধ প্রাপক নিশ্চিত না করা পর্যন্ত বাকি হিসাব থেকে কমবে না।')}</p>
-        <div className="btn-row noprint">
-          <button className="btn small secondary" onClick={shareSummary}>{t('সারাংশ শেয়ার করুন')}</button>
-          {canPay && <button className="btn small" onClick={() => setPaySheet({})}>{t('+ পরিশোধ লিখুন')}</button>}
-        </div>
+        {canPay && <div className="btn-row noprint">
+          <button className="btn small" onClick={() => setPaySheet({})}>{t('+ পরিশোধ লিখুন')}</button>
+        </div>}
       </section>
 
       {(pendingIncoming.length > 0 || pendingOutgoing.length > 0) && (
@@ -158,19 +154,19 @@ export default function Settlement() {
       )}
 
       <section className="section">
-        <div className="report-section-title"><h2>{t('কে কাকে কত দেবেন')}</h2><small>{t('পরিশোধের সংখ্যা')} · {toBnDigits(settlements.length)}</small></div>
+        <div className="report-section-title"><h2>{t('কে কাকে কত দেবেন')}</h2><div className="row center gap-2"><small>{t('পরিশোধের সংখ্যা')} · {toBnDigits(settlements.length)}</small><button className="btn small secondary noprint" onClick={shareSummary}>{t('সারাংশ শেয়ার করুন')}</button></div></div>
         {settlements.length ? <SettlementCards settlements={settlements} group={g} meId={meId} canPay={canPay} onPay={setPaySheet} /> :
           <div className="card"><Empty icon="report" title={rep.members?.length && rep.total ? t('সবার হিসাব মিটেছে ✓') : t('এখনও কোনো দেনা-পাওনা নেই')} /></div>}
       </section>
 
       <section className="section">
         <div className="report-section-title"><h2>{t('পেমেন্ট হিস্ট্রি')}</h2><small>{toBnDigits(payments.length)}</small></div>
-        {canPay && <div className="btn-row noprint"><button className="btn secondary" onClick={() => setPaySheet({})}>{t('+ অন্য পরিশোধ লিখুন')}</button></div>}
+        
         {payments.length > 0 ? <div className="card settlement-history">
           <input className="settlement-search" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={t('সদস্য বা নোট খুঁজুন')} aria-label={t('সদস্য বা নোট খুঁজুন')} />
           <div className="settlement-filters" role="group" aria-label={t('পেমেন্ট ফিল্টার')}>
-            {['all','pending','confirmed','rejected'].map(key => <button type="button" key={key} aria-pressed={filter === key} className={filter === key ? 'on' : ''} onClick={() => setFilter(key)}>
-              {t(({all:'সব',pending:'অপেক্ষায়',confirmed:'নিশ্চিত',rejected:'প্রত্যাখ্যাত'})[key])} <span>{toBnDigits(counts[key])}</span>
+            {['all','pending','confirmed','rejected','cancelled','expired'].map(key => <button type="button" key={key} aria-pressed={filter === key} className={filter === key ? 'on' : ''} onClick={() => setFilter(key)}>
+              {t(({all:'সব',pending:'অপেক্ষায়',confirmed:'নিশ্চিত',rejected:'প্রত্যাখ্যাত',cancelled:'বাতিল',expired:'মেয়াদ শেষ'})[key])} <span>{toBnDigits(counts[key])}</span>
             </button>)}
           </div>
           {filteredPayments.length ? filteredPayments.map(p => {
@@ -184,14 +180,6 @@ export default function Settlement() {
                 </div>
                 <div className="settlement-payment-amount"><strong className="amt">{fmtMoney(p.amount, g)}</strong><Tag kind={kind}>{t(label)}</Tag></div>
               </div>
-              {p.status === 'pending' && p.to === meId && !finalized && <div className="btn-row">
-                <Btn busy={busy} className="small" onClick={() => payAct('confirm_payment', p.id, t('নিশ্চিত করা হয়েছে।'))}>{t('হ্যাঁ, পেয়েছি')}</Btn>
-                <Btn busy={busy} className="small danger secondary" onClick={() => payAct('reject_payment', p.id, t('জানানো হয়েছে।'))}>{t('পাইনি')}</Btn>
-              </div>}
-              {p.status === 'pending' && p.from === meId && !finalized && <div className="btn-row">
-                <Btn busy={busy} className="small secondary" onClick={() => payAct('remind_payment', p.id, `${p.to_name}-কে মনে করানো হয়েছে।`)}>{t('মনে করিয়ে দিন')}</Btn>
-                <Btn busy={busy} className="small danger secondary" onClick={() => payAct('cancel_payment', p.id, t('বাতিল করা হয়েছে।'))}>{t('লেখাটি বাতিল করুন')}</Btn>
-              </div>}
             </div>;
           }) : <div className="empty small muted">{t('এই ফিল্টারে কোনো পরিশোধ নেই।')}</div>}
         </div> : <div className="card"><Empty icon="report" title={t('এখনও কোনো পরিশোধ লেখা হয়নি')} /></div>}

@@ -14,7 +14,11 @@ export default function Report() {
   const s = useStore(); const g = s.group; const rep = s.data.report; const toast = useToast();
   const finalized = rep.status === 'finalized';
   const today = todayDhaka();
-  const [selectedDate, setSelectedDate] = useState(s.month === monthOf(today) ? today : s.month);
+  const monthStart = `${s.month.slice(0, 7)}-01`;
+  const monthEnd = new Date(Date.UTC(Number(s.month.slice(0, 4)), Number(s.month.slice(5, 7)), 0)).toISOString().slice(0, 10);
+  const maxCloseDate = s.month === monthOf(today) ? today : monthEnd;
+  const [selectedDate, setSelectedDate] = useState(s.month === monthOf(today) ? today : monthStart);
+  useEffect(() => { setSelectedDate(s.month === monthOf(today) ? today : monthStart); }, [s.month, today]);
   const [ask, confirmNode] = useConfirm();
   const [busy, run] = useAction();
   useEffect(() => {
@@ -87,14 +91,13 @@ export default function Report() {
 
   const closeDate = async () => {
     if (!await ask({title: dayLabel(selectedDate) + ' তারিখের বাজার বন্ধ করবেন?', body:t("এই দিনের খরচ ও ভাগ সংরক্ষিত থাকবে। একই সদস্যরা অন্য তারিখে বাজার লিখতে পারবেন।"), confirmText:t("তারিখ বন্ধ করুন")})) return;
-    run(async () => { await rpc('close_ledger_date', {p_group:s.gid,p_date:selectedDate}); await reload(); }, t("তারিখ বন্ধ হয়েছে।"));
+    run(async () => { await rpc('close_ledger_date', {p_group:s.gid,p_date:selectedDate}); await s.reloadGroup(); }, t("তারিখ বন্ধ হয়েছে।"));
   };
 
   return (
     <>
       <Header title={t("মাসিক রিপোর্ট")} />
       <div className="card khai-report-summary report-overview" style={{ marginTop: 12 }}>
-        <dl className="report-metrics"><div><dt>{t("মোট বাজার")}</dt><dd>{fmtMoney(rep.total, g)}</dd></div></dl>
         {finalized && <p className="small muted">{t("চূড়ান্ত করেছেন ")}{rep.finalized_by_name || t("অ্যাডমিন")} · {dateLabel(new Date(rep.finalized_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }))}</p>}
         <div className="btn-row noprint">
           <button className="btn small secondary" onClick={shareSummary}>{t("সারাংশ শেয়ার করুন")}</button>
@@ -103,18 +106,21 @@ export default function Report() {
       </div>
 
       <ReportInsights />
-      <ProductReport />
+      <details className="section fold">
+        <summary><h2>{t("পণ্যভিত্তিক রিপোর্ট")}</h2></summary>
+        <ProductReport />
+      </details>
       <MemberBreakdown purchases={s.data.purchases} members={s.data.members} group={g} />
       {!finalized && (pendingCorr.length > 0 || doneCorr.length > 0) ? (
-        <div className="section">
-          <h2>{t("সংশোধনের অনুরোধ")}</h2>
+        <details className="section fold">
+          <summary><h2>{t("সংশোধনের অনুরোধ")}</h2><small>{toBnDigits(pendingCorr.length)} {t("টি অপেক্ষায়")}</small></summary>
           {[...pendingCorr, ...doneCorr].map((c) => <CorrectionCard key={c.id} c={c} g={g} />)}
-        </div>
+        </details>
       ) : null}
 
       {((s.isAdmin && !finalized) || s.data.closures.length > 0) && <section className="section card stack">
         {s.isAdmin && !finalized && <form className="stack" onSubmit={e => {e.preventDefault(); closeDate();}}>
-          <Field label={t("বাজার বন্ধের তারিখ")}><input type="date" required min={s.month} max={s.month === monthOf(today) ? today : new Date(Date.parse(addMonths(s.month,1))-86400000).toISOString().slice(0,10)} value={selectedDate} onChange={e => setSelectedDate(e.target.value)} /></Field>
+          <Field label={t("বাজার বন্ধের তারিখ")}><input type="date" required min={monthStart} max={maxCloseDate} value={selectedDate} onChange={e => setSelectedDate(e.target.value)} /></Field>
           <Btn busy={busy} disabled={s.data.closures.some(d => d.ledger_date === selectedDate)}>{t("এই তারিখ বন্ধ করুন")}</Btn>
         </form>}
         {s.data.closures.map(d => <details key={d.ledger_date}><summary>{dayLabel(d.ledger_date)}{t(" · বন্ধ · ")}{fmtMoney(d.report.total,g)}</summary>

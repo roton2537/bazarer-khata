@@ -81,3 +81,70 @@ test('payment notes and pending confirmation remain visible in settlement histor
   assert.match(settlement, /reject_payment/);
   assert.match(settlement, /remind_payment/);
 });
+
+
+test('report date closure refreshes the ledger and respects the selected month', () => {
+  const report = readFileSync(join(root, 'src/screens/Report.jsx'), 'utf8');
+  assert.match(report, /await s\.reloadGroup\(\)/);
+  assert.doesNotMatch(report, /await reload\(\)/);
+  assert.match(report, /min=\{monthStart\}/);
+  assert.match(report, /setSelectedDate\(s\.month === monthOf\(today\) \? today : monthStart\)/);
+});
+
+test('CSV export uses a real BOM and CRLF rows', () => {
+  const report = readFileSync(join(root, 'src/screens/ReportInsights.jsx'), 'utf8');
+  assert.match(report, /const csv = '\\uFEFF'.*join\('\\r\\n'\);/);
+  assert.match(report, /CSV ডাউনলোড/);
+  assert.doesNotMatch(report, /CSV \/ Excel ডাউনলোড/);
+});
+
+test('payment actions have one home and payment history lives only in settlement', () => {
+  const home = readFileSync(join(root, 'src/screens/Home.jsx'), 'utf8');
+  const settlement = readFileSync(join(root, 'src/screens/Settlement.jsx'), 'utf8');
+  const insights = readFileSync(join(root, 'src/screens/ReportInsights.jsx'), 'utf8');
+  assert.doesNotMatch(home, /confirm_payment|remind_payment/);
+  assert.match(home, /href="#\/settlement"/);
+  assert.doesNotMatch(settlement, /p\.status === 'pending' && p\.to === meId && !finalized && <div/);
+  assert.doesNotMatch(settlement, /\+ অন্য পরিশোধ লিখুন/);
+  assert.match(settlement, /cancelled/);
+  assert.match(settlement, /expired/);
+  assert.doesNotMatch(insights, /\{paymentRows\.length/);
+});
+
+test('mobile navigation and reconciliation use compact layouts', () => {
+  const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+  const home = readFileSync(join(root, 'src/screens/Home.jsx'), 'utf8');
+  const css = readFileSync(join(root, 'src/khai-khai.css'), 'utf8');
+  const insights = readFileSync(join(root, 'src/screens/ReportInsights.jsx'), 'utf8');
+  assert.match(app, /secondaryTabs/);
+  assert.match(app, /mobile-more-menu/);
+  assert.match(home, /todayDhaka/);
+  assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.app\.chat-tab-page/);
+  assert.match(insights, /report-member-mobile/);
+});
+
+test('monthly budget follows the selected ledger month', () => {
+  const members = readFileSync(join(root, 'src/screens/Members.jsx'), 'utf8');
+  assert.match(members, /const month = s\.month/);
+});
+
+
+test('settlement share summary uses real line breaks', () => {
+  const settlement = readFileSync(join(root, 'src/screens/Settlement.jsx'), 'utf8');
+  assert.match(settlement, /const summary = lines\.join\('\\n'\);/);
+});
+
+test('narrow mobile navigation keeps five targets in one row and menu can dismiss', () => {
+  const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+  const css = readFileSync(join(root, 'src/khai-khai.css'), 'utf8');
+  assert.match(app, /aria-haspopup="menu"/);
+  assert.match(app, /mobile-more-backdrop/);
+  assert.match(app, /event\.key === "Escape"/);
+  assert.match(css, /@media screen and \(max-width:759px\)[\s\S]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+});
+
+test('home budget card never divides by a zero budget', () => {
+  const home = readFileSync(join(root, 'src/screens/Home.jsx'), 'utf8');
+  assert.match(home, /monthlyBudget && Number\(monthlyBudget\.amount\) > 0/);
+});

@@ -89,7 +89,7 @@ export default function ReportInsights() {
       [t('বন্ধ দিনের রিপোর্ট'), t('মোট বাজার') + ' (' + g.currency_code + ')'],
       ...(closures || []).map(c => [c.ledger_date, csvMoney(c.report?.total || 0, g.currency_decimals)]),
     ];
-    const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+    const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     const link = document.createElement('a');
     link.href = url; link.download = `bazarer-khata-${s.month}.csv`;
@@ -119,11 +119,35 @@ export default function ReportInsights() {
           </tr>)}</tbody>
         </table>
       </div>
+      <div className="report-member-mobile">
+        {memberRows.map(m => {
+          const balance = Number(m.balance || 0);
+          return <article className="report-member-card" key={m.id}>
+            <div className="row between report-member-card-head">
+              <b>{m.name}{m.left ? <small> · {t('সাবেক সদস্য')}</small> : ''}</b>
+              <strong className={balance < 0 ? 'report-negative' : balance > 0 ? 'report-positive' : ''}>
+                {balance < 0 ? t('দিতে হবে') : balance > 0 ? t('পাবেন') : t('মিটেছে')} · {fmtMoney(Math.abs(balance), g)}
+              </strong>
+            </div>
+            <div className="report-member-card-grid">
+              <div><span>{t('বাজার')}</span><b>{fmtMoney(m.purchased, g)}</b></div>
+              <div><span>{t('ভাগ')}</span><b>{fmtMoney(m.share, g)}</b></div>
+            </div>
+            <details className="report-member-more">
+              <summary>{t('আরও হিসাব দেখুন')}</summary>
+              <div><span>{t('শুরুতে বাকি')}</span><b>{fmtMoney(m.opening_balance, g)}</b></div>
+              <div><span>{t('এই মাসের পরিবর্তন')}</span><b>{fmtMoney(m.month_balance, g)}</b></div>
+              <div><span>{t('পাঠিয়েছেন')}</span><b>{fmtMoney(m.sent, g)}</b></div>
+              <div><span>{t('পেয়েছেন')}</span><b>{fmtMoney(m.received, g)}</b></div>
+            </details>
+          </article>;
+        })}
+      </div>
       <small className="muted">{t('নোট: পাঠিয়েছেন ও পেয়েছেন—শুধু নিশ্চিত পেমেন্ট। অপেক্ষমাণ পেমেন্ট ব্যালেন্সে যোগ হয়নি।')}</small>
     </section>
 
-    <section className="card section stack">
-      <div className="report-section-title"><h2>{t('মাসভিত্তিক বাজারের তুলনা')}</h2><small>{t('শেষ ৬ মাস')}</small></div>
+    <details className="card section stack fold">
+      <summary><h2>{t('মাসভিত্তিক বাজারের তুলনা')}</h2><small>{t('শেষ ৬ মাস')}</small></summary>
       {trendLoading ? <p className="muted">{t('রিপোর্ট লোড হচ্ছে…')}</p> : trend.length ? <>
         <div className="report-trend-chart">{trend.map(item => <div className="report-trend-column" key={item.month}>
           <strong>{fmtMoney(item.total, g)}</strong>
@@ -132,10 +156,10 @@ export default function ReportInsights() {
         </div>)}</div>
         {trend.length > 1 && <p className="small muted">{t('সর্বশেষ মাসের বাজার')}: <b>{fmtMoney(trend[5]?.total || 0, g)}</b> · {t('আগের মাসের তুলনায়')}: <b>{fmtMoney((trend[5]?.total || 0) - (trend[4]?.total || 0), g)}</b></p>}
       </> : <p className="muted">{t('এখনও মাসভিত্তিক হিসাব নেই')}</p>}
-    </section>
+    </details>
 
-    <section className="card section stack">
-      <div className="report-section-title"><h2>{t('দৈনিক খরচের বিশ্লেষণ')}</h2><small>{toBnDigits(daily.length)} {t('দিনে বাজার')}</small></div>
+    <details className="card section stack fold">
+      <summary><h2>{t('দৈনিক খরচের বিশ্লেষণ')}</h2><small>{toBnDigits(daily.length)} {t('দিনে বাজার')}</small></summary>
       {daily.length ? <>
         <div className="report-daily-stats">
           <div><span>{t('দৈনিক গড় খরচ')}</span><b>{fmtMoney(Math.round(dailyTotal / Math.max(1, elapsedDays)), g)}</b></div>
@@ -145,28 +169,24 @@ export default function ReportInsights() {
           <span>{dateLabel(d.date)}</span><div><i style={{ width: `${d.total / maxDaily * 100}%` }} /></div><b>{fmtMoney(d.total, g)}</b>
         </div>)}</div>
       </> : <p className="muted">{t('এই মাসে দৈনিক খরচের তথ্য নেই।')}</p>}
-    </section>
+    </details>
 
-    <section className="card section stack">
-      <h2>{t('পেমেন্ট ও অডিট হিস্ট্রি')}</h2>
+    <details className="card section stack fold">
+      <summary><h2>{t('সংশোধন ও অডিট হিস্ট্রি')}</h2></summary>
       <div className="report-audit-summary">
         <span>{t('নিশ্চিত পেমেন্ট')}: <b>{toBnDigits(paymentRows.filter(p => p.status === 'confirmed').length)}</b></span>
         <span>{t('অপেক্ষমাণ')}: <b>{toBnDigits(paymentRows.filter(p => p.status === 'pending').length)}</b></span>
         <span>{t('সংশোধন')}: <b>{toBnDigits(correctionRows.length)}</b></span>
       </div>
-      {paymentRows.length ? paymentRows.map(p => <div className="report-audit-row" key={p.id}>
-        <div><b>{p.from_name} → {p.to_name}</b><small>{p.created_at ? new Date(p.created_at).toLocaleString() : ''}{paymentMeta?.[p.id]?.note ? ` · ${paymentMeta[p.id].note}` : ''}</small></div>
-        <div><b>{fmtMoney(p.amount, g)}</b><small>{t(p.status === 'pending' ? 'অপেক্ষায়' : p.status === 'confirmed' ? 'নিশ্চিত' : p.status === 'rejected' ? 'প্রত্যাখ্যাত' : p.status === 'expired' ? 'মেয়াদ শেষ' : 'বাতিল')}</small></div>
-      </div>) : <p className="muted">{t('এখনও কোনো পরিশোধ লেখা হয়নি')}</p>}
+      <p className="small muted">{t('বিস্তারিত পেমেন্ট হিস্ট্রি ও নিশ্চিতকরণ হিসাব ট্যাবে দেখুন।')} <a href="#/settlement">{t('হিসাব খুলুন')}</a></p>
       {correctionRows.length ? correctionRows.map(c => <div className="report-audit-row" key={c.id}>
         <div><b>{t(c.kind === 'add' ? 'নতুন বাজার যোগ' : c.kind === 'edit' ? 'বাজার সংশোধন' : 'বাজার মোছা')}</b><small>{c.requested_by_name} · {c.reason || t('কারণ উল্লেখ নেই')}</small></div>
         <div><b>{t(c.status === 'pending' ? 'অপেক্ষায়' : c.status === 'approved' ? 'অনুমোদিত' : 'বাতিল')}</b><small>{c.date || ''}</small></div>
       </div>) : null}
       {closures?.length ? <p className="small muted">{t('বন্ধ দিনের রিপোর্ট')}: {closures.map(c => dateLabel(c.ledger_date)).join(', ')}</p> : null}
-    </section>
+    </details>
     <div className="btn-row noprint report-export-actions">
-      <button className="btn secondary" type="button" onClick={exportCsv}>{t('CSV / Excel ডাউনলোড')}</button>
-      <button className="btn secondary" type="button" onClick={() => window.print()}>{t('PDF / প্রিন্ট')}</button>
+      <button className="btn secondary" type="button" onClick={exportCsv}>{t('CSV ডাউনলোড')}</button>
     </div>
   </div>;
 }

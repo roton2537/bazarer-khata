@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { t } from '../lib/language.js';
 import { useStore } from '../store.jsx';
 import { rpc } from '../lib/supabase.js';
-import { addMonths, dateLabel, fmtMoney, monthLabel, toBnDigits } from '../lib/format.js';
+import { addMonths, dateLabel, fmtMoney, monthLabel, monthOf, todayDhaka, toBnDigits } from '../lib/format.js';
 
 const sum = (rows, key) => (rows || []).reduce((n, row) => n + (Number(row[key]) || 0), 0);
 const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
@@ -45,6 +45,8 @@ export default function ReportInsights() {
   const dailyTotal = sum(daily, 'total');
   const peak = daily.reduce((best, row) => row.total > (best?.total || 0) ? row : best, null);
   const maxDaily = Math.max(1, ...daily.map(row => row.total));
+  const monthDays = new Date(Number(s.month.slice(0, 4)), Number(s.month.slice(5, 7)), 0).getDate();
+  const elapsedDays = s.month === monthOf(todayDhaka()) ? Number(todayDhaka().slice(8, 10)) : monthDays;
   const maxTrend = Math.max(1, ...trend.map(row => row.total));
   const memberRows = (rep.members || []).filter(m =>
     ['purchased', 'share', 'sent', 'received', 'opening_balance', 'balance'].some(k => Number(m[k] || 0) !== 0)
@@ -120,7 +122,7 @@ export default function ReportInsights() {
       <div className="report-section-title"><h2>{t('দৈনিক খরচের বিশ্লেষণ')}</h2><small>{toBnDigits(daily.length)} {t('দিনে বাজার')}</small></div>
       {daily.length ? <>
         <div className="report-daily-stats">
-          <div><span>{t('দৈনিক গড় খরচ')}</span><b>{fmtMoney(Math.round(dailyTotal / Math.max(1, new Date(s.month.slice(0,7) + '-01T00:00:00').getMonth())), g)}</b></div>
+          <div><span>{t('দৈনিক গড় খরচ')}</span><b>{fmtMoney(Math.round(dailyTotal / Math.max(1, elapsedDays)), g)}</b></div>
           <div><span>{t('সবচেয়ে বেশি খরচের দিন')}</span><b>{dateLabel(peak.date)} · {fmtMoney(peak.total, g)}</b></div>
         </div>
         <div className="report-daily-list">{daily.map(d => <div key={d.date} className="report-daily-row">

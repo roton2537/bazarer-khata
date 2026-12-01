@@ -514,3 +514,21 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
   .nav .nav-more { font-size:10px; }
   .report-member-card { padding:10px; }
 }
+
+
+/* Final mobile-nav override: keep all five targets in one row on 320–759px phones.
+   Earlier settlement styles used grid-template-columns:none at this breakpoint. */
+@media screen and (max-width:759px) {
+  .nav .nav-in {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-auto-flow:row;
+    grid-auto-columns:auto;
+  }
+  .nav .nav-in>a,
+  .nav .nav-in>.nav-more { min-width:0; }
+}
+.mobile-more-backdrop {
+  position:fixed; inset:0; z-index:21; border:0; padding:0;
+  background:transparent; cursor:default;
+}
+.mobile-more-menu { z-index:22; }

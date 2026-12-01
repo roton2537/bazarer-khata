@@ -187,7 +187,6 @@ export default function ReportInsights() {
     </details>
     <div className="btn-row noprint report-export-actions">
       <button className="btn secondary" type="button" onClick={exportCsv}>{t('CSV ডাউনলোড')}</button>
-      <button className="btn secondary" type="button" onClick={() => window.print()}>{t('PDF / প্রিন্ট')}</button>
     </div>
   </div>;
 }

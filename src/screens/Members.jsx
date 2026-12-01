@@ -243,7 +243,7 @@ function AdminInvite({group}) {
 
 function MonthlyBudgetSettings() {
   const s = useStore(); const g = s.group; const toast = useToast();
-  const month = monthOf(todayDhaka());
+  const month = s.month;
   const [amount, setAmount] = useState('');
   const [saved, setSaved] = useState(null);
   const [busy, run] = useAction();
@@ -273,8 +273,8 @@ function MonthlyBudgetSettings() {
   }, t("মাসিক বাজেট সরানো হয়েছে।"));
   return <section className="card khai-budget-settings">
     <h2>{t("মাসিক বাজেট")}</h2>
-    <p className="small muted">{t("চলতি মাসের জন্য মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে।")}</p>
-    {saved != null && <p className="small">{t("বর্তমান বাজেট")}: <b>{fmtMoney(saved,g)}</b></p>}
+    <p className="small muted">{t("নির্বাচিত মাসের মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে।")}</p>
+    {saved != null && <p className="small">{t("নির্বাচিত মাসের বাজেট")}: <b>{fmtMoney(saved,g)}</b></p>}
     {s.isAdmin ? <form className="stack" onSubmit={save}>
       <Field label={t("বাজেটের পরিমাণ")}><input type="text" inputMode="decimal" value={amount} onChange={e=>setAmount(e.target.value)} placeholder={g.currency_code} required /></Field>
       <div className="btn-row"><Btn busy={busy} type="submit">{t("বাজেট সংরক্ষণ")}</Btn>

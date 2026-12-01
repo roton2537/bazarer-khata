@@ -77,7 +77,7 @@ export default function Settlement() {
       ...settlements.map(x => `• ${x.from_name} → ${x.to_name}: ${fmtMoney(x.amount, g)}`),
       ...pendingIncoming.map(p => `${t('আপনার কাছে নিশ্চিতের অপেক্ষায়')}: ${p.from_name} · ${fmtMoney(p.amount, g)}`),
     ];
-    const summary = lines.join('\\n');
+    const summary = lines.join('\n');
     try {
       if (navigator.share) await navigator.share({ title: t('দেনা-পাওনার সারাংশ'), text: summary });
       else { await navigator.clipboard.writeText(summary); toast(t('সারাংশ কপি হয়েছে।')); }

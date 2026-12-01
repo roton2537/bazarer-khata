@@ -6,7 +6,7 @@ Scope: app shell and navigation; Home; Purchase list and entry/edit; Report and 
 
 ## Executive summary
 
-This is a copy/localization audit, not an accounting or database change. The app already has a large Bengali-to-English dictionary (about 540 keys), but there are still 22 distinct literal `t(...)` strings used by the reviewed screens without a matching English entry. The missing items are concentrated in Report Insights, Settlement and mobile navigation. A few labels are inconsistent between tabs, card headings and English terminology.
+This is a copy/localization audit, not an accounting or database change. The app already has a large Bengali-to-English dictionary (about 540 keys), but there are still 21 distinct literal `t(...)` strings used by the reviewed screens without a matching English entry. The missing items are concentrated in Report Insights, Settlement and mobile navigation. A few labels are inconsistent between tabs, card headings and English terminology.
 
 Recommended approach:
 1. Adopt the glossary below as the single source of truth.
@@ -60,7 +60,7 @@ Recommended approach:
 
 ## Confirmed untranslated strings in English mode
 
-The following 22 distinct strings are passed through `t(...)` in the reviewed screen files but have no corresponding entry in the English dictionary. In English mode, they therefore remain Bengali unless translated elsewhere at runtime.
+The following 21 distinct user-facing strings are passed through `t(...)` in the reviewed screen files but have no corresponding entry in the English dictionary. In English mode, they therefore remain Bengali unless translated elsewhere at runtime.
 
 | File | Bengali source string | Recommended English |
 |---|---|---|
@@ -85,7 +85,7 @@ The following 22 distinct strings are passed through `t(...)` in the reviewed sc
 | Settlement.jsx | আপনার হিসাব | Your balance |
 | Members.jsx | নির্বাচিত মাসের মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে। | Set a spending limit for the selected month. A warning appears at 80%. |
 | Members.jsx | নির্বাচিত মাসের বাজেট | Budget for selected month |
-| parts.jsx | en | English |
+| parts.jsx | — | The `en` value is a language-code sentinel, not visible UI copy; it should remain unchanged. |
 
 Note: the string-count check covers literal `t('...')` and `t("...")` calls in the reviewed screen files. Dynamic interpolated text, strings outside `t()`, browser-native validation messages, and backend-generated error text need a separate manual pass.
 

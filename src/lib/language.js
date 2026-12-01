@@ -196,7 +196,7 @@ const english = {
   ,'CSV ডাউনলোড':'Download CSV'
   ,'আগের মাসের বকেয়া':'Previous month balance'
   ,'আপনার হিসাব':'Your balance'
-  ,'নির্বাচিত মাসের মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে.':'Set a spending limit for the selected month. A warning appears at 80%.'
+  ,'নির্বাচিত মাসের মোট বাজারের সীমা নির্ধারণ করুন। ৮০% হলে সতর্কতা দেখাবে।':'Set a spending limit for the selected month. A warning appears at 80%.'
   ,'নির্বাচিত মাসের বাজেট':'Budget for selected month'
 
 };

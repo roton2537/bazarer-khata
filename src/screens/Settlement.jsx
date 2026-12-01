@@ -126,19 +126,16 @@ export default function Settlement() {
       </div>}
 
       {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">
-        {/* ভাঁজ করা থাকে: মোট বাকি ও আপনার করণীয় যেন ফোনের পর্দায় আগে চোখে পড়ে; ইচ্ছা হলে খুলে দেখা যায়। */}
-        <details className="fold">
-          <summary className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></summary>
-          {openingRows.length ? <div className="settlement-carry-list">
-            {openingRows.map(m => <div className="settlement-carry-row" key={m.id}>
-              <b>{m.name}</b>
-              <div><span>{t('আগের বকেয়া')}</span><strong>{signedBalance(Number(m.opening_balance || 0))}</strong></div>
-              <div><span>{t('এই মাসের পরিবর্তন')}</span><strong>{signedBalance(Number(m.month_balance || 0))}</strong></div>
-              <div><span>{t('বর্তমান মোট বাকি')}</span><strong>{signedBalance(Number(m.balance || 0))}</strong></div>
-            </div>)}
-          </div> : <p className="small muted">{t('আগের মাস থেকে কোনো বকেয়া Carry Forward হয়নি।')}</p>}
-          <p className="small muted">{t('আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।')}</p>
-        </details>
+        <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></div>
+        {openingRows.length ? <div className="settlement-carry-list">
+          {openingRows.map(m => <div className="settlement-carry-row" key={m.id}>
+            <b>{m.name}</b>
+            <div><span>{t('আগের বকেয়া')}</span><strong>{signedBalance(Number(m.opening_balance || 0))}</strong></div>
+            <div><span>{t('এই মাসের পরিবর্তন')}</span><strong>{signedBalance(Number(m.month_balance || 0))}</strong></div>
+            <div><span>{t('বর্তমান মোট বাকি')}</span><strong>{signedBalance(Number(m.balance || 0))}</strong></div>
+          </div>)}
+        </div> : <p className="small muted">{t('আগের মাস থেকে কোনো বকেয়া Carry Forward হয়নি।')}</p>}
+        <p className="small muted">{t('আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।')}</p>
       </section>}
 
       <section className="card settlement-hero">

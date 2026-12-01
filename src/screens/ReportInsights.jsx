@@ -9,14 +9,14 @@ const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
 
 export default function ReportInsights() {
   const s = useStore();
-  const { report: rep, purchases, members, paymentMeta, corrections, closures } = s.data;
+  const { report: rep, purchases, paymentMeta, corrections, closures } = s.data;
   const g = s.group;
   const [trend, setTrend] = useState([]);
   const [trendLoading, setTrendLoading] = useState(false);
   const opening = sum(rep.members, 'opening_balance');
   const totalDue = (rep.settlements || []).reduce((n, item) => n + Number(item.amount || 0), 0);
   const confirmedSent = sum(rep.members, 'sent');
-  const confirmedReceived = sum(rep.members, 'received');
+
 
   useEffect(() => {
     let live = true;
@@ -43,6 +43,20 @@ export default function ReportInsights() {
     return [...map].map(([date, total]) => ({ date, total })).sort((a, b) => a.date.localeCompare(b.date));
   }, [purchases]);
   const dailyTotal = sum(daily, 'total');
+  const productRows = useMemo(() => {
+    const map = new Map();
+    for (const purchase of purchases || []) {
+      const items = purchase.purchase_items?.length ? purchase.purchase_items : [{ name: purchase.description, amount: purchase.amount }];
+      for (const item of items) {
+        const name = String(item.name || '').trim();
+        const key = name.normalize('NFC').toLocaleLowerCase();
+        if (!key) continue;
+        const row = map.get(key) || { name, count: 0, total: 0 };
+        row.count += 1; row.total += Number(item.amount) || 0; map.set(key, row);
+      }
+    }
+    return [...map.values()].sort((a, b) => b.total - a.total);
+  }, [purchases]);
   const peak = daily.reduce((best, row) => row.total > (best?.total || 0) ? row : best, null);
   const maxDaily = Math.max(1, ...daily.map(row => row.total));
   const monthDays = new Date(Number(s.month.slice(0, 4)), Number(s.month.slice(5, 7)), 0).getDate();

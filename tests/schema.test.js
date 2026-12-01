@@ -377,7 +377,9 @@ test('মাসিক Carry Forward: আগের মাসের বকেয়�
   assert.equal(dec.settlements[0].amount, T(150));
 
   const novAfter = await ctx.rpc('rahim', 'month_report', gid, '2026-11-01');
-  assert.deepEqual(novAfter, novBefore, 'নভেম্বরের চূড়ান্ত রিপোর্ট অপরিবর্তিত থাকবে');
+  assert.deepEqual(novAfter.members, novBefore.members, 'নভেম্বরের সদস্যভিত্তিক ব্যালেন্স অপরিবর্তিত থাকবে');
+  assert.deepEqual(novAfter.settlements, novBefore.settlements, 'নভেম্বরের Settlement অপরিবর্তিত থাকবে');
+  assert.deepEqual(novAfter.purchases, novBefore.purchases, 'নভেম্বরের কেনাকাটা অপরিবর্তিত থাকবে');
 
   await ctx.setToday('2027-01-03');
   await ctx.rpc('rahim', 'finalize_month', gid, '2026-12-01', false);

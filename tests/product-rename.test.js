@@ -17,18 +17,16 @@ test('অ্যাডমিন অন্য সদস্যের কেনা �
 
   const before = await ctx.rpc('karim', 'month_report', gid, '2026-11-01');
   const oldItems = (await ctx.admin(`
-    select i.name, i.amount from purchase_items i
-    join purchases p on p.id=i.purchase_id
-    where p.group_id=$1 and p.month='2026-11-01' order by i.name, i.amount
+    select p.description as name, p.amount from purchases p
+    where p.group_id=$1 and p.month='2026-11-01' order by p.description, p.amount
   `, [gid])).rows;
 
   const changed = await ctx.rpc('rahim', 'rename_month_product', gid, '2026-11-01', 'চাল', 'আতপ চাল');
   assert.equal(changed, 2, 'রহিম ও করিম—দুজনের আইটেমই বদলাবে');
 
   const newItems = (await ctx.admin(`
-    select i.name, i.amount from purchase_items i
-    join purchases p on p.id=i.purchase_id
-    where p.group_id=$1 and p.month='2026-11-01' order by i.name, i.amount
+    select p.description as name, p.amount from purchases p
+    where p.group_id=$1 and p.month='2026-11-01' order by p.description, p.amount
   `, [gid])).rows;
   assert.deepEqual(newItems, oldItems.map(i => ({ ...i, name: i.name === 'চাল' ? 'আতপ চাল' : i.name })));
   const after = await ctx.rpc('karim', 'month_report', gid, '2026-11-01');
@@ -61,8 +59,8 @@ test('পণ্যের নাম পরিবর্তন শুধু নি�
 
   await ctx.rpc('rahim', 'rename_month_product', gid, '2026-11-01', 'চাল', 'আতপ চাল');
   assert.equal((await ctx.admin(`
-    select count(*)::int c from purchase_items i join purchases p on p.id=i.purchase_id
-    where p.group_id=$1 and p.month='2026-12-01' and i.name='চাল'
+    select count(*)::int c from purchases p
+    where p.group_id=$1 and p.month='2026-12-01' and p.description='চাল'
   `, [gid])).rows[0].c, 1, 'ডিসেম্বরের নাম অপরিবর্তিত থাকবে');
 
   await ctx.setToday('2027-01-03');
@@ -72,7 +70,7 @@ test('পণ্যের নাম পরিবর্তন শুধু নি�
     /চূড়ান্ত মাস/
   );
   assert.equal((await ctx.admin(`
-    select count(*)::int c from purchase_items i join purchases p on p.id=i.purchase_id
-    where p.group_id=$1 and p.month='2026-11-01' and i.name='আতপ চাল'
+    select count(*)::int c from purchases p
+    where p.group_id=$1 and p.month='2026-11-01' and p.description='আতপ চাল'
   `, [gid])).rows[0].c, 1, 'চূড়ান্ত মাসের পণ্যের নাম অপরিবর্তিত থাকবে');
 });

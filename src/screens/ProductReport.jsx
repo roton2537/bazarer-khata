@@ -14,7 +14,8 @@ export default function ProductReport(){
     if (buyer && p.buyer_id!==buyer || date && p.bazar_date!==date) continue;
     const products=p.purchase_items?.length?p.purchase_items:[{name:p.description,amount:p.amount}];
     for(const item of products){
-      const name=item.name.trim();
+      const name=String(item.name || p.description || '').trim();
+      if (!name) continue;
       const key=name.normalize('NFC').toLocaleLowerCase();
       if(!key.includes(search.trim().normalize('NFC').toLocaleLowerCase()))continue;
       const row=rows.get(key)||{name,count:0,total:0};
@@ -29,6 +30,11 @@ export default function ProductReport(){
       <Field label={t("ক্রেতা")}><select value={buyer} onChange={e=>setBuyer(e.target.value)}><option value="">{t("সব সদস্য")}</option>{s.data.members.map(m=><option key={m.id} value={m.id}>{m.display_name}</option>)}</select></Field>
       <Field label={t("তারিখ")}><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></Field>
       <button className="btn small secondary" onClick={()=>{setSearch('');setBuyer('');setDate('');}}>{t("সব পণ্য দেখুন")}</button>
+    </div>
+    <div className="report-product-summary">
+      <div><span>{t("মোট পণ্য")}</span><b>{toBnDigits(products.length)}</b></div>
+      <div><span>{t("মোট পণ্য খরচ")}</span><b>{fmtMoney(products.reduce((n,p)=>n+p.total,0),s.group)}</b></div>
+      <div><span>{t("সর্বোচ্চ খরচের পণ্য")}</span><b>{products[0]?.name || '—'}</b></div>
     </div>
     <table className="product-table">
       <thead><tr><th>{t("পণ্য")}</th><th style={{textAlign:'center'}}>{t("কতবার")}</th><th style={{textAlign:'right'}}>{t("মোট খরচ")}</th></tr></thead>

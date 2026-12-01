@@ -59,17 +59,12 @@ begin
       if jsonb_typeof(coalesce(p_items, '[]'::jsonb)) <> 'array'
          or jsonb_array_length(coalesce(p_items, '[]'::jsonb)) <>
            (select count(*) from public.purchase_items i where i.purchase_id = pr.id)
-         or exists (
-           select 1
-           from (
-             select i.amount, row_number() over (order by i.id) as rn
-             from public.purchase_items i where i.purchase_id = pr.id
-           ) old_items
-           full join (
-             select (x.value->>'amount')::bigint as amount, x.ordinality as rn
-             from jsonb_array_elements(coalesce(p_items, '[]'::jsonb)) with ordinality x(value, ordinality)
-           ) new_items using (rn)
-           where old_items.amount is distinct from new_items.amount
+         or (
+           select array_agg(i.amount order by i.amount)
+           from public.purchase_items i where i.purchase_id = pr.id
+         ) is distinct from (
+           select array_agg((x.value->>'amount')::bigint order by (x.value->>'amount')::bigint)
+           from jsonb_array_elements(coalesce(p_items, '[]'::jsonb)) x(value)
          ) then
         raise exception 'অন্য সদস্যের পণ্যের দাম অ্যাডমিন পরিবর্তন করতে পারবেন না।';
       end if;

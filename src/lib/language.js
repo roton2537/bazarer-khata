@@ -5,6 +5,7 @@ let current = 'bn';
 export function setCurrentLanguage(language){current=language==='en'?'en':'bn';}
 export function language(){return current;}
 const english = {
+'অ্যাডমিন হিসেবে এই সদস্যের বাজার সংশোধন করছেন।':'You are editing this member’s purchase as an admin.',
 'অ্যাডমিন যেকোনো সদস্যের এই মাসের পণ্যের নাম পরিবর্তন করতে পারবেন।':'Admins can rename products purchased by any member this month.',
 'চূড়ান্ত মাসে পণ্যের নাম পরিবর্তন বন্ধ থাকে।':'Product renaming is disabled for finalized months.',
 'নতুন পণ্যের নাম':'New product name',

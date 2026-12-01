@@ -14,7 +14,7 @@ export default function ReportInsights() {
   const g = s.group;
   const [trend, setTrend] = useState([]);
   const [trendLoading, setTrendLoading] = useState(false);
-  const opening = sum(rep.members, 'opening_balance');
+  const opening = (rep.members || []).reduce((n, member) => n + Math.max(0, Number(member.opening_balance || 0)), 0);
   const totalDue = (rep.settlements || []).reduce((n, item) => n + Number(item.amount || 0), 0);
   const confirmedSent = sum(rep.members, 'sent');
 
@@ -63,9 +63,7 @@ export default function ReportInsights() {
   const monthDays = new Date(Number(s.month.slice(0, 4)), Number(s.month.slice(5, 7)), 0).getDate();
   const elapsedDays = s.month === monthOf(todayDhaka()) ? Number(todayDhaka().slice(8, 10)) : monthDays;
   const maxTrend = Math.max(1, ...trend.map(row => row.total));
-  const memberRows = (rep.members || []).filter(m =>
-    ['purchased', 'share', 'sent', 'received', 'opening_balance', 'balance'].some(k => Number(m[k] || 0) !== 0)
-  );
+  const memberRows = rep.members || [];
   const paymentRows = rep.payments || [];
   const correctionRows = corrections || [];
 
@@ -73,8 +71,8 @@ export default function ReportInsights() {
     const rows = [
       [g.name, monthLabel(s.month), rep.status === 'finalized' ? t('চূড়ান্ত') : t('খসড়া')],
       [],
-      [t('সদস্য'), t('বাজার করেছেন'), t('ভাগ'), t('শুরুতে বাকি'), t('পাঠিয়েছেন'), t('পেয়েছেন'), t('বর্তমান ব্যালেন্স')].map(v => v + ' (' + g.currency_code + ')'),
-      ...memberRows.map(m => [m.name, csvMoney(m.purchased, g.currency_decimals), csvMoney(m.share, g.currency_decimals), csvMoney(m.opening_balance, g.currency_decimals), csvMoney(m.sent, g.currency_decimals), csvMoney(m.received, g.currency_decimals), csvMoney(m.balance, g.currency_decimals)]),
+      [t('সদস্য'), t('বাজার করেছেন'), t('ভাগ'), t('শুরুতে বাকি'), t('এই মাসের পরিবর্তন'), t('পাঠিয়েছেন'), t('পেয়েছেন'), t('বর্তমান ব্যালেন্স')].map(v => v + ' (' + g.currency_code + ')'),
+      ...memberRows.map(m => [m.name, csvMoney(m.purchased, g.currency_decimals), csvMoney(m.share, g.currency_decimals), csvMoney(m.opening_balance, g.currency_decimals), csvMoney(m.month_balance, g.currency_decimals), csvMoney(m.sent, g.currency_decimals), csvMoney(m.received, g.currency_decimals), csvMoney(m.balance, g.currency_decimals)]),
       [],
       [t('পণ্য'), t('কতবার'), t('মোট খরচ') + ' (' + g.currency_code + ')'],
       ...productRows.map(p => [p.name, p.count, csvMoney(p.total, g.currency_decimals)]),
@@ -110,10 +108,10 @@ export default function ReportInsights() {
       <p className="small muted">{t('বাজারের পার্থক্য ও প্রকৃত দেনা-পাওনা আলাদা। নিচের ব্যালেন্সে Opening balance এবং নিশ্চিত পরিশোধ অন্তর্ভুক্ত।')}</p>
       <div className="report-table-wrap">
         <table className="report-data-table">
-          <thead><tr><th>{t('সদস্য')}</th><th>{t('বাজার')}</th><th>{t('ভাগ')}</th><th>{t('শুরুতে বাকি')}</th><th>{t('পাঠিয়েছেন')}</th><th>{t('পেয়েছেন')}</th><th>{t('বর্তমান ব্যালেন্স')}</th></tr></thead>
+          <thead><tr><th>{t('সদস্য')}</th><th>{t('বাজার')}</th><th>{t('ভাগ')}</th><th>{t('শুরুতে বাকি')}</th><th>{t('এই মাসের পরিবর্তন')}</th><th>{t('পাঠিয়েছেন')}</th><th>{t('পেয়েছেন')}</th><th>{t('বর্তমান ব্যালেন্স')}</th></tr></thead>
           <tbody>{memberRows.map(m => <tr key={m.id}>
             <td>{m.name}{m.left ? <small> · {t('সাবেক সদস্য')}</small> : ''}</td>
-            <td>{fmtMoney(m.purchased, g)}</td><td>{fmtMoney(m.share, g)}</td><td>{fmtMoney(m.opening_balance, g)}</td>
+            <td>{fmtMoney(m.purchased, g)}</td><td>{fmtMoney(m.share, g)}</td><td>{fmtMoney(m.opening_balance, g)}</td><td>{fmtMoney(m.month_balance, g)}</td>
             <td>{fmtMoney(m.sent, g)}</td><td>{fmtMoney(m.received, g)}</td>
             <td className={Number(m.balance) < 0 ? 'report-negative' : Number(m.balance) > 0 ? 'report-positive' : ''}>
               <b>{Number(m.balance) < 0 ? t('দিতে হবে') : Number(m.balance) > 0 ? t('পাবেন') : t('মিটেছে')}</b><br/>{fmtMoney(Math.abs(Number(m.balance || 0)), g)}

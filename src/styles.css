@@ -228,3 +228,48 @@ input.big { font-size: 28px; font-weight: 700; min-height: 64px; text-align: lef
   .purchase-line-compact .field input { height: 36px; padding: 0 4px; font-size: 12px; }
   .purchase-line-compact .purchase-remove { width: 24px; }
 }
+
+
+/* Mobile purchase rows: keep name, quantity, unit, price and delete in one line */
+@media (max-width: 600px) {
+  .app.no-nav:has(.purchase-items-list) { padding-inline: 10px; }
+  .app.no-nav:has(.purchase-items-list) > form.card { padding: 8px; }
+  .purchase-line-card.purchase-line-compact {
+    grid-template-columns: minmax(0, 2fr) minmax(0, .72fr) minmax(0, .82fr) minmax(0, 1.18fr) 25px;
+    align-items: end;
+    gap: 4px;
+    padding: 7px 5px;
+  }
+  .purchase-line-compact .purchase-line-number { display: none; }
+  .purchase-line-compact .field { min-width: 0; }
+  .purchase-line-compact .field > span:first-child {
+    display: block;
+    margin: 0 0 3px;
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .purchase-line-compact .field input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 4px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .purchase-line-compact .purchase-remove {
+    width: 25px;
+    height: 36px;
+    min-height: 36px;
+    align-self: end;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+}

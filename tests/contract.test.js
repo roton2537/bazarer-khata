@@ -128,3 +128,24 @@ test('monthly budget follows the selected ledger month', () => {
   const members = readFileSync(join(root, 'src/screens/Members.jsx'), 'utf8');
   assert.match(members, /const month = s\.month/);
 });
+
+
+test('settlement share summary uses real line breaks', () => {
+  const settlement = readFileSync(join(root, 'src/screens/Settlement.jsx'), 'utf8');
+  assert.match(settlement, /lines\.join\('\\\\n'\)/);
+  assert.doesNotMatch(settlement, /lines\.join\('\\\\\\\\n'\)/);
+});
+
+test('narrow mobile navigation keeps five targets in one row and menu can dismiss', () => {
+  const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+  const css = readFileSync(join(root, 'src/khai-khai.css'), 'utf8');
+  assert.match(app, /aria-haspopup="menu"/);
+  assert.match(app, /mobile-more-backdrop/);
+  assert.match(app, /event\.key === "Escape"/);
+  assert.match(css, /@media screen and \(max-width:759px\)[\s\S]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+});
+
+test('home budget card never divides by a zero budget', () => {
+  const home = readFileSync(join(root, 'src/screens/Home.jsx'), 'utf8');
+  assert.match(home, /monthlyBudget && Number\(monthlyBudget\.amount\) > 0/);
+});

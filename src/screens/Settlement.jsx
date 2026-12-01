@@ -120,10 +120,9 @@ export default function Settlement() {
           <div><span>{t('আমার কাছে অপেক্ষায়')}</span><strong>{fmtMoney(pendingReceived, g)}</strong></div>
         </div>
         <p className="small muted">{t('অপেক্ষমাণ পরিশোধ প্রাপক নিশ্চিত না করা পর্যন্ত বাকি হিসাব থেকে কমবে না।')}</p>
-        <div className="btn-row noprint">
-          <button className="btn small secondary" onClick={shareSummary}>{t('সারাংশ শেয়ার করুন')}</button>
-          {canPay && <button className="btn small" onClick={() => setPaySheet({})}>{t('+ পরিশোধ লিখুন')}</button>}
-        </div>
+        {canPay && <div className="btn-row noprint">
+          <button className="btn small" onClick={() => setPaySheet({})}>{t('+ পরিশোধ লিখুন')}</button>
+        </div>}
       </section>
 
       {(pendingIncoming.length > 0 || pendingOutgoing.length > 0) && (
@@ -155,7 +154,7 @@ export default function Settlement() {
       )}
 
       <section className="section">
-        <div className="report-section-title"><h2>{t('কে কাকে কত দেবেন')}</h2><small>{t('পরিশোধের সংখ্যা')} · {toBnDigits(settlements.length)}</small></div>
+        <div className="report-section-title"><h2>{t('কে কাকে কত দেবেন')}</h2><div className="row center gap-2"><small>{t('পরিশোধের সংখ্যা')} · {toBnDigits(settlements.length)}</small><button className="btn small secondary noprint" onClick={shareSummary}>{t('সারাংশ শেয়ার করুন')}</button></div></div>
         {settlements.length ? <SettlementCards settlements={settlements} group={g} meId={meId} canPay={canPay} onPay={setPaySheet} /> :
           <div className="card"><Empty icon="report" title={rep.members?.length && rep.total ? t('সবার হিসাব মিটেছে ✓') : t('এখনও কোনো দেনা-পাওনা নেই')} /></div>}
       </section>

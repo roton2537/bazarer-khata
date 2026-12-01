@@ -95,7 +95,7 @@ export default function Settlement() {
     <>
       <Header title={t('দেনা-পাওনা ও পরিশোধ')} />
       {rep.previous_month_has_activity && !rep.previous_month_finalized && <div className="banner amber section">
-        {monthLabel(rep.previous_month)} {t('মাসের হিসাব এখনো চূড়ান্ত হয়নি। আগের মাস Finalize করলে তার বকেয়া এখানে যুক্ত হবে।')}
+        {monthLabel(rep.unfinalized_month || rep.previous_month)} {t('মাসের হিসাব এখনো চূড়ান্ত হয়নি। আগের মাস Finalize করলে তার বকেয়া এখানে যুক্ত হবে।')}
       </div>}
 
       {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">

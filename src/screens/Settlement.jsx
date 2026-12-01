@@ -99,7 +99,7 @@ export default function Settlement() {
       </div>}
 
       {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">
-        <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.previous_month ? monthLabel(rep.previous_month) : ''}</small></div>
+        <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></div>
         {openingRows.length ? <div className="settlement-carry-list">
           {openingRows.map(m => <div className="settlement-carry-row" key={m.id}>
             <b>{m.name}</b>

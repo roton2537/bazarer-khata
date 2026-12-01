@@ -70,14 +70,39 @@ export default function Settlement() {
     await s.reloadGroup();
   }, msg);
 
+  // ভুল বা অসাবধানতায় চাপ পড়লে যেন ক্ষতি না হয়: "পাইনি" ও "বাতিল" আগে নিশ্চিত করে নেয়।
+  const rejectPayment = async p => {
+    if (!await ask({
+      title: t('পেমেন্ট পাননি বলে জানাবেন?'),
+      body: `${p.from_name} → ${t('আপনি')} · ${fmtMoney(p.amount, g)}\n\n${t('“পাইনি” জানালে এটি হিসাবে ধরা হবে না এবং সবার খবরে দেখা যাবে।')}`,
+      confirmText: t('হ্যাঁ, পাইনি'),
+      danger: true,
+    })) return;
+    payAct('reject_payment', p.id, t('জানানো হয়েছে।'));
+  };
+  const cancelPayment = async p => {
+    if (!await ask({
+      title: t('পরিশোধের লেখাটি বাতিল করবেন?'),
+      body: `${t('আপনি')} → ${p.to_name} · ${fmtMoney(p.amount, g)}\n\n${t('বাতিল করলে এটি হিসাবে ধরা হবে না। দরকার হলে আবার লিখতে পারবেন।')}`,
+      confirmText: t('বাতিল করুন'),
+      danger: true,
+    })) return;
+    payAct('cancel_payment', p.id, t('বাতিল করা হয়েছে।'));
+  };
+
+  const pendingAll = payments.filter(p => p.status === 'pending');
+  const settledTitle = rep.members?.length && rep.total ? t('সবার হিসাব মিটেছে ✓') : t('এখনও কোনো দেনা-পাওনা নেই');
+  // গ্রুপে পাঠানোর সারাংশ: কে কাকে কত দেবে, আর কোন পরিশোধ নিশ্চিতের অপেক্ষায় (সবার জন্য একই ভাষায়, "আপনি" ছাড়া)।
   const shareSummary = async () => {
+    const row = x => `• ${x.from_name} → ${x.to_name}: ${fmtMoney(x.amount, g)}`;
     const lines = [
       `${g.name} — ${monthLabel(s.month)}`,
       `${t('মোট বাকি')}: ${fmtMoney(totalDue, g)}`,
-      ...settlements.map(x => `• ${x.from_name} → ${x.to_name}: ${fmtMoney(x.amount, g)}`),
-      ...pendingIncoming.map(p => `${t('আপনার কাছে নিশ্চিতের অপেক্ষায়')}: ${p.from_name} · ${fmtMoney(p.amount, g)}`),
+      '',
+      ...(settlements.length ? settlements.map(row) : [settledTitle]),
+      ...(pendingAll.length ? ['', `${t('নিশ্চিতের অপেক্ষায়')}:`, ...pendingAll.map(row)] : []),
     ];
-    const summary = lines.join('\\n');
+    const summary = lines.join('\n');
     try {
       if (navigator.share) await navigator.share({ title: t('দেনা-পাওনার সারাংশ'), text: summary });
       else { await navigator.clipboard.writeText(summary); toast(t('সারাংশ কপি হয়েছে।')); }
@@ -101,16 +126,19 @@ export default function Settlement() {
       </div>}
 
       {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">
-        <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></div>
-        {openingRows.length ? <div className="settlement-carry-list">
-          {openingRows.map(m => <div className="settlement-carry-row" key={m.id}>
-            <b>{m.name}</b>
-            <div><span>{t('আগের বকেয়া')}</span><strong>{signedBalance(Number(m.opening_balance || 0))}</strong></div>
-            <div><span>{t('এই মাসের পরিবর্তন')}</span><strong>{signedBalance(Number(m.month_balance || 0))}</strong></div>
-            <div><span>{t('বর্তমান মোট বাকি')}</span><strong>{signedBalance(Number(m.balance || 0))}</strong></div>
-          </div>)}
-        </div> : <p className="small muted">{t('আগের মাস থেকে কোনো বকেয়া Carry Forward হয়নি।')}</p>}
-        <p className="small muted">{t('আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।')}</p>
+        {/* ভাঁজ করা থাকে: মোট বাকি ও আপনার করণীয় যেন ফোনের পর্দায় আগে চোখে পড়ে; ইচ্ছা হলে খুলে দেখা যায়। */}
+        <details className="fold">
+          <summary className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></summary>
+          {openingRows.length ? <div className="settlement-carry-list">
+            {openingRows.map(m => <div className="settlement-carry-row" key={m.id}>
+              <b>{m.name}</b>
+              <div><span>{t('আগের বকেয়া')}</span><strong>{signedBalance(Number(m.opening_balance || 0))}</strong></div>
+              <div><span>{t('এই মাসের পরিবর্তন')}</span><strong>{signedBalance(Number(m.month_balance || 0))}</strong></div>
+              <div><span>{t('বর্তমান মোট বাকি')}</span><strong>{signedBalance(Number(m.balance || 0))}</strong></div>
+            </div>)}
+          </div> : <p className="small muted">{t('আগের মাস থেকে কোনো বকেয়া Carry Forward হয়নি।')}</p>}
+          <p className="small muted">{t('আগের মাসের কেনাকাটা পুনরায় যোগ করা হয় না; শুধু বকেয়া ব্যালেন্স বহন করা হয়।')}</p>
+        </details>
       </section>}
 
       <section className="card settlement-hero">
@@ -141,7 +169,7 @@ export default function Settlement() {
               <small className="muted">{meta(p.id).note || dayLabel(new Date(p.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }))}</small>
               {!finalized && <div className="btn-row">
                 <Btn busy={busy} className="small" onClick={() => payAct('confirm_payment', p.id, t('নিশ্চিত করা হয়েছে।'))}>{t('হ্যাঁ, পেয়েছি')}</Btn>
-                <Btn busy={busy} className="small danger secondary" onClick={() => payAct('reject_payment', p.id, t('জানানো হয়েছে।'))}>{t('পাইনি')}</Btn>
+                <Btn busy={busy} className="small danger secondary" onClick={() => rejectPayment(p)}>{t('পাইনি')}</Btn>
               </div>}
             </div>)}
           </div>}
@@ -152,7 +180,7 @@ export default function Settlement() {
               <small className="muted">{meta(p.id).note || dayLabel(new Date(p.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }))}</small>
               {!finalized && <div className="btn-row">
                 <Btn busy={busy} className="small secondary" onClick={() => payAct('remind_payment', p.id, `${p.to_name}-কে মনে করানো হয়েছে।`)}>{t('মনে করিয়ে দিন')}</Btn>
-                <Btn busy={busy} className="small danger secondary" onClick={() => payAct('cancel_payment', p.id, t('বাতিল করা হয়েছে।'))}>{t('লেখাটি বাতিল করুন')}</Btn>
+                <Btn busy={busy} className="small danger secondary" onClick={() => cancelPayment(p)}>{t('লেখাটি বাতিল করুন')}</Btn>
               </div>}
             </div>)}
           </div>}
@@ -162,7 +190,7 @@ export default function Settlement() {
       <section className="section">
         <div className="report-section-title"><h2>{t('কে কাকে কত দেবেন')}</h2><small>{t('পরিশোধের সংখ্যা')} · {toBnDigits(settlements.length)}</small></div>
         {settlements.length ? <SettlementCards settlements={settlements} group={g} meId={meId} canPay={canPay} onPay={setPaySheet} /> :
-          <div className="card"><Empty icon="report" title={rep.members?.length && rep.total ? t('সবার হিসাব মিটেছে ✓') : t('এখনও কোনো দেনা-পাওনা নেই')} /></div>}
+          <div className="card"><Empty icon="report" title={settledTitle} /></div>}
       </section>
 
       <section className="section">

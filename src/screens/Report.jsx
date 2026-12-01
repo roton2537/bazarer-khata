@@ -156,8 +156,19 @@ function CorrectionCard({ c, g }) {
 export function PaySheet({ init, onClose }) {
   const s = useStore(); const g = s.group; const dec = g.currency_decimals;
   const others = s.data.members.filter((m) => m.id !== s.me.id && m.user_id);
-  const [to, setTo] = useState(init.to || others[0]?.id || '');
-  const [amt, setAmt] = useState(init.amount ? minorToInput(init.amount, dec) : '');
+  // রিপোর্টের "কে কাকে কত দেবেন" থেকে: আমি যাঁকে যত দেব।
+  const owedTo = (id) => (s.data.report?.settlements || []).filter((x) => x.from === s.me.id && x.to === id).reduce((sum, x) => sum + Number(x.amount || 0), 0);
+  // প্রাপক না দিলে যাঁকে সবচেয়ে বেশি দেওয়ার বাকি, তাঁকেই আগে থেকে বেছে দেওয়া হয়।
+  const biggest = init.to ? null : others.map((m) => ({ id: m.id, owed: owedTo(m.id) })).filter((x) => x.owed > 0).sort((x, y) => y.owed - x.owed)[0];
+  const [to, setTo] = useState(init.to || biggest?.id || others[0]?.id || '');
+  const [amt, setAmt] = useState(init.amount ? minorToInput(init.amount, dec) : biggest ? minorToInput(biggest.owed, dec) : '');
+  const [amtEdited, setAmtEdited] = useState(false);
+  // নিজে টাকা না লিখে থাকলে প্রাপক বদলালে তাঁর বাকি টাকাই বসে যায়।
+  const pickTo = (id) => {
+    setTo(id);
+    if (!amtEdited) { const o = owedTo(id); setAmt(o > 0 ? minorToInput(o, dec) : ''); }
+  };
+  const owed = owedTo(to);
   const [note, setNote] = useState('');
   const [busy, run] = useAction(); const toast = useToast();
   const token = useMemo(() => newToken(), []);
@@ -177,8 +188,9 @@ export function PaySheet({ init, onClose }) {
     <Sheet title={t("পরিশোধ লিখুন")} onClose={onClose}>
       <form onSubmit={submit}>
         <div className={`banner ${s.month < monthOf(todayDhaka()) ? '' : 'green'}`}>এই পরিশোধ <b>{monthLabel(s.month)}</b>-এর হিসাবে যাবে।{s.month < monthOf(todayDhaka()) ? ' (আগের মাস। মাস বদলাতে উপরের তীর ব্যবহার করুন।)' : ''}</div>
-        <Field label={t("কাকে দিয়েছেন")}><select value={to} onChange={(e) => setTo(e.target.value)}>{others.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}</select></Field>
-        <Field label={language()==='en' ? 'Amount ('+g.currency_code+')' : `কত ${g.currency_name}`}><input type="text" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} autoFocus /></Field>
+        <Field label={t("কাকে দিয়েছেন")}><select value={to} onChange={(e) => pickTo(e.target.value)}>{others.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}</select></Field>
+        <Field label={language()==='en' ? 'Amount ('+g.currency_code+')' : `কত ${g.currency_name}`}><input type="text" inputMode="decimal" value={amt} onChange={(e) => { setAmt(e.target.value); setAmtEdited(true); }} autoFocus /></Field>
+        {owed > 0 && parseMoney(amt, dec) !== owed && <div className="btn-row"><button type="button" className="btn small secondary" onClick={() => { setAmt(minorToInput(owed, dec)); setAmtEdited(false); }}>{t("পুরো বাকি")} · {fmtMoney(owed, g)}</button></div>}
         <Field label={t("নোট (ঐচ্ছিক)")}><input type="text" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("যেমন: বিকাশে পাঠানো হয়েছে")} /></Field>
         <p className="small muted">{t("প্রাপকের কাছে নিশ্চিত করার অনুরোধ যাবে। তিনি নিশ্চিত করার পরই আপনার বাকি কমবে।")}</p>
         <div className="btn-row"><button type="button" className="btn secondary" onClick={onClose}>{t("থাক")}</button><Btn busy={busy} type="submit">{t("লিখে রাখুন")}</Btn></div>

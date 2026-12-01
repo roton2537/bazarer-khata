@@ -175,6 +175,12 @@ const english = {
   ,'মোট পণ্য খরচ':'Total product spend'
   ,'সর্বোচ্চ খরচের পণ্য':'Highest-spend product'
   ,'এই মাসের পরিবর্তন':'This month movement'
+  ,'পেমেন্ট পাননি বলে জানাবেন?':'Report this payment as not received?'
+  ,'“পাইনি” জানালে এটি হিসাবে ধরা হবে না এবং সবার খবরে দেখা যাবে।':'Reporting it as not received means it will not count toward the balance, and everyone will see it in the feed.'
+  ,'হ্যাঁ, পাইনি':'Yes, not received'
+  ,'পরিশোধের লেখাটি বাতিল করবেন?':'Cancel this payment entry?'
+  ,'বাতিল করলে এটি হিসাবে ধরা হবে না। দরকার হলে আবার লিখতে পারবেন।':'A cancelled entry will not count toward the balance. You can record it again if needed.'
+  ,'পুরো বাকি':'Full amount due'
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

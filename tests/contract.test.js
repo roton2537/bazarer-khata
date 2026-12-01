@@ -128,3 +128,19 @@ test('monthly budget follows the selected ledger month', () => {
   const members = readFileSync(join(root, 'src/screens/Members.jsx'), 'utf8');
   assert.match(members, /const month = s\.month/);
 });
+
+test('settlement share text uses real line breaks and risky payment actions ask first', () => {
+  const settlement = readFileSync(join(root, 'src/screens/Settlement.jsx'), 'utf8');
+  assert.match(settlement, /lines\.join\('\\n'\)/);
+  assert.doesNotMatch(settlement, /join\('\\\\n'\)/);
+  assert.match(settlement, /const rejectPayment = async/);
+  assert.match(settlement, /const cancelPayment = async/);
+  assert.doesNotMatch(settlement, /onClick=\{\(\) => payAct\('(reject|cancel)_payment'/);
+});
+
+test('payment sheet defaults to the person owed most and can fill the full amount due', () => {
+  const report = readFileSync(join(root, 'src/screens/Report.jsx'), 'utf8');
+  assert.match(report, /const biggest = init\.to \? null/);
+  assert.match(report, /const pickTo = /);
+  assert.match(report, /পুরো বাকি/);
+});

@@ -19,6 +19,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const port = server.address().port;
 const chrome = process.env.CHROME || 'google-chrome';
+// Mobile viewport smoke: catches cramped navigation and narrow-screen page regressions.
 // execFileSync নয়: সেটি এই প্রসেসের সার্ভারকেও আটকে দিত
 const dom = async (as, hash) => (await run(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--window-size=390,844', '--virtual-time-budget=15000', '--dump-dom',
   `http://localhost:${port}/?as=${as}${hash}`], { maxBuffer: 20e6, timeout: 90000 })).stdout;

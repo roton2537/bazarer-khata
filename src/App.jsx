@@ -156,11 +156,12 @@ function Authed({ hash, invite }) {
           </a>
         ))}
         <button type="button" className={`nav-more${secondaryTabs.some(([path]) => path === r) ? ' on' : ''}`}
-          aria-expanded={moreOpen} aria-controls="mobile-more-menu" onClick={() => setMoreOpen(value => !value)}>
+          aria-expanded={moreOpen} aria-haspopup="menu" aria-controls="mobile-more-menu" onClick={() => setMoreOpen(value => !value)}>
           <Icon name="more" />{t("আরও")}
         </button>
       </div></nav>}
-      {!inChat && moreOpen && <div className="mobile-more-menu" id="mobile-more-menu" role="menu" aria-label={t("আরও মেনু")}>
+      {!inChat && moreOpen && <button type="button" className="mobile-more-backdrop" aria-label={t("মেনু বন্ধ করুন")} onClick={() => setMoreOpen(false)} />}
+      {!inChat && moreOpen && <div className="mobile-more-menu" id="mobile-more-menu" role="menu" aria-label={t("আরও মেনু")} onKeyDown={event => { if (event.key === "Escape") setMoreOpen(false); }}>
         {secondaryTabs.map(([p, ic, label]) => <a key={p} role="menuitem" href={`#${p}`} onClick={() => setMoreOpen(false)} className={r === p ? 'on' : ''}>
           <Icon name={ic} />{label}
         </a>)}

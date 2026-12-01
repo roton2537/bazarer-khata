@@ -48,7 +48,7 @@ export default function Home() {
         </div>
       </section>
 
-      {monthlyBudget && <section className="card khai-card khai-budget-card" aria-label={t("মাসিক বাজেট")}>
+      {monthlyBudget && Number(monthlyBudget.amount) > 0 && <section className="card khai-card khai-budget-card" aria-label={t("মাসিক বাজেট")}>
         <div className="khai-section-head"><h2>{t("মাসিক বাজেট")}</h2><a href="#/settings">{t("বাজেট পরিবর্তন")}</a></div>
         <div className="khai-budget-numbers"><span className="small muted">{t("বাজেট")} {fmtMoney(monthlyBudget.amount, g)}</span></div>
         <div className="khai-budget-track" role="meter" aria-label={t("বাজেটের ব্যবহার")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(rep.total / monthlyBudget.amount * 100))}>

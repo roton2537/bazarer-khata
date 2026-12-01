@@ -113,10 +113,12 @@ test('payment actions have one home and payment history lives only in settlement
 
 test('mobile navigation and reconciliation use compact layouts', () => {
   const app = readFileSync(join(root, 'src/App.jsx'), 'utf8');
+  const home = readFileSync(join(root, 'src/screens/Home.jsx'), 'utf8');
   const css = readFileSync(join(root, 'src/khai-khai.css'), 'utf8');
   const insights = readFileSync(join(root, 'src/screens/ReportInsights.jsx'), 'utf8');
   assert.match(app, /secondaryTabs/);
   assert.match(app, /mobile-more-menu/);
+  assert.match(home, /todayDhaka/);
   assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(css, /\.app\.chat-tab-page/);
   assert.match(insights, /report-member-mobile/);

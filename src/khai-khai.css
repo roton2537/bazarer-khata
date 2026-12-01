@@ -439,3 +439,77 @@ body { background:#e9e2d6; color:var(--ink); font-family:'Hind Siliguri',system-
 .report-product-summary span{font-size:11px;color:var(--muted)}
 .report-product-summary b{font-size:13px;overflow-wrap:anywhere}
 @media(max-width:520px){.report-product-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.report-product-summary>div:last-child{grid-column:1/-1}}
+
+
+/* Mobile-first navigation: four core destinations plus a compact More menu. */
+@media screen and (max-width:999px) {
+  .nav .nav-in {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-auto-flow:initial;
+    grid-auto-columns:initial;
+    width:100%;
+    max-width:none;
+  }
+  .nav .nav-secondary { display:none; }
+  .nav .nav-more {
+    display:flex; flex:1; min-width:0; min-height:61px; flex-direction:column;
+    align-items:center; justify-content:center; gap:3px; padding:0 2px;
+    border:0; border-radius:14px; background:transparent; color:var(--muted);
+    font:inherit; font-size:12px; cursor:pointer;
+  }
+  .nav .nav-more svg { width:21px; height:21px; stroke:currentColor; fill:none; }
+  .nav .nav-more.on { background:#eef6ef; color:var(--green); font-weight:800; }
+}
+.nav .nav-more { display:none; }
+.mobile-more-menu {
+  position:fixed; left:12px; right:12px;
+  bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
+  z-index:22; display:grid; gap:2px; padding:8px;
+  border:1px solid var(--line); border-radius:18px; background:var(--card);
+  box-shadow:0 12px 32px rgba(20,50,30,.18);
+}
+.mobile-more-menu a {
+  display:flex; align-items:center; gap:12px; min-height:48px; padding:8px 12px;
+  border-radius:12px; color:var(--ink); text-decoration:none; font-weight:700;
+}
+.mobile-more-menu a.on { background:var(--green-l); color:var(--green-d); }
+.mobile-more-menu svg { width:21px; height:21px; flex:none; stroke:currentColor; fill:none; }
+@media(min-width:1000px) {
+  .nav .nav-secondary { display:flex; }
+  .nav .nav-more, .mobile-more-menu { display:none!important; }
+}
+
+/* The chat owns the full viewport and does not compete with the global bottom bar. */
+.app.chat-tab-page {
+  width:100%; max-width:46rem; height:100dvh; min-height:0;
+  margin:0 auto; padding:0; overflow:hidden;
+}
+.chat-tab-page .group-chat { height:100%; }
+
+/* Reconciliation is a compact member-card list on phones, never a wide scrolling table. */
+.report-member-mobile { display:none; }
+.report-member-card {
+  min-width:0; padding:12px; border:1px solid var(--line);
+  border-radius:13px; background:var(--surface,#fffdf8);
+}
+.report-member-card-head { align-items:flex-start; gap:8px; font-size:14px; }
+.report-member-card-head>strong { text-align:right; font-size:13px; overflow-wrap:anywhere; }
+.report-member-card-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px;
+}
+.report-member-card-grid>div { display:grid; gap:2px; min-width:0; }
+.report-member-card-grid span, .report-member-more span { color:var(--muted); font-size:11px; }
+.report-member-card-grid b, .report-member-more b { font-size:13px; overflow-wrap:anywhere; }
+.report-member-more { margin-top:8px; border-top:1px solid var(--line); padding-top:6px; }
+.report-member-more summary { min-height:40px; display:flex; align-items:center; font-size:12px; font-weight:700; color:var(--green-d); cursor:pointer; }
+.report-member-more>div { display:flex; justify-content:space-between; gap:10px; padding:5px 0; }
+@media(max-width:700px) {
+  .report-table-wrap { display:none; }
+  .report-member-mobile { display:grid; gap:8px; }
+}
+.khai-pending-link { display:block; color:var(--green-d); text-decoration:none; font-weight:700; }
+@media(max-width:375px) {
+  .nav .nav-more { font-size:10px; }
+  .report-member-card { padding:10px; }
+}

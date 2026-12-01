@@ -146,8 +146,8 @@ export default function ReportInsights() {
       <small className="muted">{t('নোট: পাঠিয়েছেন ও পেয়েছেন—শুধু নিশ্চিত পেমেন্ট। অপেক্ষমাণ পেমেন্ট ব্যালেন্সে যোগ হয়নি।')}</small>
     </section>
 
-    <section className="card section stack">
-      <div className="report-section-title"><h2>{t('মাসভিত্তিক বাজারের তুলনা')}</h2><small>{t('শেষ ৬ মাস')}</small></div>
+    <details className="card section stack fold">
+      <summary><h2>{t('মাসভিত্তিক বাজারের তুলনা')}</h2><small>{t('শেষ ৬ মাস')}</small></summary>
       {trendLoading ? <p className="muted">{t('রিপোর্ট লোড হচ্ছে…')}</p> : trend.length ? <>
         <div className="report-trend-chart">{trend.map(item => <div className="report-trend-column" key={item.month}>
           <strong>{fmtMoney(item.total, g)}</strong>
@@ -156,10 +156,10 @@ export default function ReportInsights() {
         </div>)}</div>
         {trend.length > 1 && <p className="small muted">{t('সর্বশেষ মাসের বাজার')}: <b>{fmtMoney(trend[5]?.total || 0, g)}</b> · {t('আগের মাসের তুলনায়')}: <b>{fmtMoney((trend[5]?.total || 0) - (trend[4]?.total || 0), g)}</b></p>}
       </> : <p className="muted">{t('এখনও মাসভিত্তিক হিসাব নেই')}</p>}
-    </section>
+    </details>
 
-    <section className="card section stack">
-      <div className="report-section-title"><h2>{t('দৈনিক খরচের বিশ্লেষণ')}</h2><small>{toBnDigits(daily.length)} {t('দিনে বাজার')}</small></div>
+    <details className="card section stack fold">
+      <summary><h2>{t('দৈনিক খরচের বিশ্লেষণ')}</h2><small>{toBnDigits(daily.length)} {t('দিনে বাজার')}</small></summary>
       {daily.length ? <>
         <div className="report-daily-stats">
           <div><span>{t('দৈনিক গড় খরচ')}</span><b>{fmtMoney(Math.round(dailyTotal / Math.max(1, elapsedDays)), g)}</b></div>
@@ -169,10 +169,10 @@ export default function ReportInsights() {
           <span>{dateLabel(d.date)}</span><div><i style={{ width: `${d.total / maxDaily * 100}%` }} /></div><b>{fmtMoney(d.total, g)}</b>
         </div>)}</div>
       </> : <p className="muted">{t('এই মাসে দৈনিক খরচের তথ্য নেই।')}</p>}
-    </section>
+    </details>
 
-    <section className="card section stack">
-      <h2>{t('পেমেন্ট ও অডিট হিস্ট্রি')}</h2>
+    <details className="card section stack fold">
+      <summary><h2>{t('সংশোধন ও অডিট হিস্ট্রি')}</h2></summary>
       <div className="report-audit-summary">
         <span>{t('নিশ্চিত পেমেন্ট')}: <b>{toBnDigits(paymentRows.filter(p => p.status === 'confirmed').length)}</b></span>
         <span>{t('অপেক্ষমাণ')}: <b>{toBnDigits(paymentRows.filter(p => p.status === 'pending').length)}</b></span>
@@ -184,7 +184,7 @@ export default function ReportInsights() {
         <div><b>{t(c.status === 'pending' ? 'অপেক্ষায়' : c.status === 'approved' ? 'অনুমোদিত' : 'বাতিল')}</b><small>{c.date || ''}</small></div>
       </div>) : null}
       {closures?.length ? <p className="small muted">{t('বন্ধ দিনের রিপোর্ট')}: {closures.map(c => dateLabel(c.ledger_date)).join(', ')}</p> : null}
-    </section>
+    </details>
     <div className="btn-row noprint report-export-actions">
       <button className="btn secondary" type="button" onClick={exportCsv}>{t('CSV ডাউনলোড')}</button>
       <button className="btn secondary" type="button" onClick={() => window.print()}>{t('PDF / প্রিন্ট')}</button>

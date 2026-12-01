@@ -230,46 +230,71 @@ input.big { font-size: 28px; font-weight: 700; min-height: 64px; text-align: lef
 }
 
 
-/* Mobile purchase rows: keep name, quantity, unit, price and delete in one line */
+/* Responsive one-line purchase editor on phones */
 @media (max-width: 600px) {
-  .app.no-nav:has(.purchase-items-list) { padding-inline: 10px; }
-  .app.no-nav:has(.purchase-items-list) > form.card { padding: 8px; }
+  .app.no-nav:has(.purchase-items-list) {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .app.no-nav:has(.purchase-items-list) > form.card {
+    padding: 7px;
+    overflow: visible;
+  }
+  .purchase-items-list { gap: 6px; }
   .purchase-line-card.purchase-line-compact {
-    grid-template-columns: minmax(0, 2fr) minmax(0, .72fr) minmax(0, .82fr) minmax(0, 1.18fr) 25px;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1.6fr) minmax(38px, .7fr) minmax(42px, .8fr) minmax(60px, 1.2fr) 26px;
+    gap: 3px;
     align-items: end;
-    gap: 4px;
-    padding: 7px 5px;
+    padding: 7px 4px;
+    border-radius: 10px;
   }
   .purchase-line-compact .purchase-line-number { display: none; }
-  .purchase-line-compact .field { min-width: 0; }
+  .purchase-line-compact .field { display: block; min-width: 0; margin: 0; }
   .purchase-line-compact .field > span:first-child {
     display: block;
-    margin: 0 0 3px;
-    font-size: 9px;
-    line-height: 1.2;
+    overflow: hidden;
+    margin: 0 0 4px;
+    font-size: clamp(8px, 2.5vw, 10px);
+    line-height: 1.15;
     white-space: nowrap;
+    text-overflow: clip;
   }
   .purchase-line-compact .field input {
     display: block;
     width: 100%;
     min-width: 0;
-    height: 36px;
-    min-height: 36px;
+    height: 38px;
+    min-height: 38px;
     padding: 0 4px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: clamp(11px, 3.2vw, 13px);
   }
   .purchase-line-compact .purchase-remove {
-    width: 25px;
-    height: 36px;
-    min-height: 36px;
-    align-self: end;
-    margin: 0;
-    padding: 0;
     display: grid;
     place-items: center;
+    width: 26px;
+    height: 38px;
+    min-height: 38px;
+    margin: 0;
+    padding: 0;
+    align-self: end;
     border-radius: 8px;
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 21px;
+    font-weight: 700;
+    touch-action: manipulation;
   }
+}
+@media (max-width: 340px) {
+  .app.no-nav:has(.purchase-items-list) > form.card { padding: 5px; }
+  .purchase-line-card.purchase-line-compact {
+    grid-template-columns: minmax(72px, 1.5fr) minmax(36px, .7fr) minmax(40px, .8fr) minmax(56px, 1.15fr) 25px;
+    gap: 2px;
+    padding-inline: 3px;
+  }
+  .purchase-line-compact .field > span:first-child { font-size: 8px; }
+  .purchase-line-compact .field input { padding-inline: 3px; font-size: 11px; }
 }

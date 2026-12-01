@@ -2,7 +2,7 @@ import { t } from '../lib/language.js';
 import React from 'react';
 import { useStore } from '../store.jsx';
 import { Header, Avatar, Empty } from './parts.jsx';
-import { fmtMoney, dayLabel, monthOf, toBnDigits } from '../lib/format.js';
+import { fmtMoney, dayLabel, todayDhaka, monthOf, toBnDigits } from '../lib/format.js';
 import { rpc } from '../lib/supabase.js';
 
 export default function Home() {

@@ -396,6 +396,6 @@ test('আগের মাসে বাজার থাকলে সেটি Fin
   await ctx.setToday('2027-01-03');
   await ctx.fails(
     ctx.rpc('rahim', 'finalize_month', gid, '2026-12-01', false),
-    /আগের মাসের হিসাব আগে চূড়ান্ত করুন/
+    /আগের সব সক্রিয় মাস আগে চূড়ান্ত করুন/
   );
 });

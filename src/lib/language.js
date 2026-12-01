@@ -150,6 +150,14 @@ const english = {
   ,'rejected':'Rejected'
   ,'cancelled':'Cancelled'
   ,'expired':'Expired'
+
+  ,'শুরুর ব্যালেন্স':'Opening balance'
+  ,'নিশ্চিত পরিশোধ':'Confirmed payments'
+  ,'CSV / Excel ডাউনলোড':'Download CSV / Excel'
+  ,'নিশ্চিত':'Confirmed'
+  ,'প্রত্যাখ্যাত':'Rejected'
+  ,'মেয়াদ শেষ':'Expired'
+  ,'বাতিল':'Cancelled'
 };
 export function t(value){
   if(current!=='en'||typeof value!=='string')return value;

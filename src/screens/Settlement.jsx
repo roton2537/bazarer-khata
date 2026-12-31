@@ -98,7 +98,6 @@ export default function Settlement() {
         {monthLabel(rep.unfinalized_month || rep.previous_month)} {t('মাসের হিসাব এখনো চূড়ান্ত হয়নি। আগের মাস Finalize করলে তার বকেয়া এখানে যুক্ত হবে।')}
       </div>}
 
-}
 
       {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">
         <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></div>

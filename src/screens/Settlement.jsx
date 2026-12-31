@@ -98,6 +98,8 @@ export default function Settlement() {
         {monthLabel(rep.unfinalized_month || rep.previous_month)} {t('মাসের হিসাব এখনো চূড়ান্ত হয়নি। আগের মাস Finalize করলে তার বকেয়া এখানে যুক্ত হবে।')}
       </div>}
 
+}
+
       {(rep.previous_month_finalized || openingRows.length > 0) && <section className="section card settlement-carry">
         <div className="report-section-title"><h2>{t('আগের মাস থেকে Carry Forward')}</h2><small>{rep.carry_source_month ? monthLabel(rep.carry_source_month) : (rep.previous_month ? monthLabel(rep.previous_month) : '')}</small></div>
         {openingRows.length ? <div className="settlement-carry-list">
@@ -197,17 +199,32 @@ export default function Settlement() {
         </div> : <div className="card"><Empty icon="report" title={t('এখনও কোনো পরিশোধ লেখা হয়নি')} /></div>}
       </section>
 
-      {s.isAdmin && !finalized && s.month < monthOf(today) && <section className="section card noprint stack">
-        <h2>{t('মাস চূড়ান্ত ও বকেয়া Carry Forward')}</h2>
-        <p className="small muted">{t('মাসের রিপোর্ট স্থায়ীভাবে সংরক্ষণ হবে। চূড়ান্ত পাওনা-দেনা পরের মাসের Opening Balance হবে। আগে সব পেমেন্ট নিশ্চিত বা নিষ্পত্তি করুন।')}</p>
-        {hasPendingFinalizeItems && <p className="small muted">{t('অপেক্ষমাণ আইটেম আছে। Force Finalize করলে পেমেন্ট Expired এবং সংশোধন Rejected হবে।')}</p>}
-        <Btn busy={busy} onClick={finalizeMonth}>{t('মাস চূড়ান্ত করুন ও বকেয়া বহন করুন')}</Btn>
-      </section>}
-
       {s.isAdmin && !finalized && s.month === monthOf(today) && <section className="section noprint">
         <h2>{t('সমন্বয় ভুক্তি')}</h2>
         <p className="small muted">{t('চূড়ান্ত হয়ে যাওয়া আগের মাসের ভুল সরাসরি বদলানো যায় না। এখানে চলতি মাসে একটি নিশ্চিত সমন্বয় যোগ করে দুজনের হিসাব শুধরে নিন।')}</p>
         <button className="btn secondary" disabled={s.data.members.filter(m => !m.left_on).length < 2} onClick={() => setAdjSheet(true)}>{t('+ সমন্বয় যোগ করুন')}</button>
+      </section>}
+
+      {s.isAdmin && <section className="section card settlement-finalize-card noprint" aria-labelledby="monthly-finalize-title">
+        <div className="report-section-title">
+          <h2 id="monthly-finalize-title">{t('মাস চূড়ান্ত ও বকেয়া Carry Forward')}</h2>
+          <Tag kind={s.month < monthOf(today) && !finalized ? 'amber' : finalized ? '' : 'gray'}>
+            {finalized ? t('চূড়ান্ত') : s.month < monthOf(today) ? t('চূড়ান্ত করার জন্য প্রস্তুত') : s.month === monthOf(today) ? t('মাস শেষ হলে উপলভ্য') : t('ভবিষ্যৎ মাস')}
+          </Tag>
+        </div>
+        {finalized ? <>
+          <p className="small muted">{t('এই মাসের হিসাব ইতিমধ্যে চূড়ান্ত হয়েছে।')}</p>
+        </> : s.month < monthOf(today) ? <>
+          <p className="small muted">{t('মাসের রিপোর্ট স্থায়ীভাবে সংরক্ষণ হবে। চূড়ান্ত পাওনা-দেনা পরের মাসের Opening Balance হবে। আগে সব পেমেন্ট নিশ্চিত বা নিষ্পত্তি করুন।')}</p>
+          {hasPendingFinalizeItems && <p className="small muted">{t('অপেক্ষমাণ আইটেম আছে। Force Finalize করলে পেমেন্ট Expired এবং সংশোধন Rejected হবে।')}</p>}
+          <Btn busy={busy} onClick={finalizeMonth}>{t('মাস চূড়ান্ত করুন ও বকেয়া বহন করুন')}</Btn>
+        </> : s.month === monthOf(today) ? <>
+          <p className="small muted">{t('চলতি মাসের হিসাব মাস শেষ হওয়ার পর চূড়ান্ত করা যাবে। এখনো কোনো তথ্য পরিবর্তন করা হবে না।')}</p>
+          <Btn disabled>{t('মাস শেষ হলে চূড়ান্ত করুন')}</Btn>
+        </> : <>
+          <p className="small muted">{t('ভবিষ্যৎ মাস এখনো চূড়ান্ত করা যাবে না।')}</p>
+          <Btn disabled>{t('মাস চূড়ান্ত করা যাবে না')}</Btn>
+        </>}
       </section>}
 
       {finalized && rep.pending_payments > 0 && <div className="banner" style={{ marginTop: 16 }}>{t('এই মাস চূড়ান্ত হওয়ার সময় কিছু পরিশোধ নিশ্চিত হয়নি। সেগুলো হিসাবে ধরা হয়নি।')}</div>}

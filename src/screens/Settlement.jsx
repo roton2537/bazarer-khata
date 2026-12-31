@@ -225,7 +225,7 @@ export default function Settlement() {
           <p className="small muted">{t('ভবিষ্যৎ মাস এখনো চূড়ান্ত করা যাবে না।')}</p>
           <Btn disabled>{t('মাস চূড়ান্ত করা যাবে না')}</Btn>
         </>}
-      </section>
+      </section>}
 
       {finalized && rep.pending_payments > 0 && <div className="banner" style={{ marginTop: 16 }}>{t('এই মাস চূড়ান্ত হওয়ার সময় কিছু পরিশোধ নিশ্চিত হয়নি। সেগুলো হিসাবে ধরা হয়নি।')}</div>}
       {paySheet && <PaySheet init={paySheet} onClose={() => setPaySheet(null)} />}
